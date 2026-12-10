@@ -4,6 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import api_router from "./routes/api.js";
 import { initDatabaseIfEmpty } from "./db/setup.js";
+import { startPriceUpdateTask } from "./prices/scheduler.js";
 import { sendError } from "./utils/apiError.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -68,6 +69,20 @@ const port = ((value) => {
     }
     return port;
 })(process.env.PORT);
+
+const priceUpdatesEnabled = ((value) => {
+    if (value === "true") return true;
+    if (value === "false") return false;
+    throw new Error(
+        `PRICE_UPDATES_ENABLED must be "true" or "false", got "${value}"`,
+    );
+})(process.env.PRICE_UPDATES_ENABLED);
+
 app.listen(port, () => {
     console.log(`Server is running on http://localhost:${port}`);
+    if (priceUpdatesEnabled) {
+        startPriceUpdateTask();
+    } else {
+        console.log("[prices] Price updates are disabled");
+    }
 });

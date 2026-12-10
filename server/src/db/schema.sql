@@ -16,3 +16,10 @@ CREATE TABLE sessions (
 
 CREATE INDEX sessions_user_id_idx ON sessions (user_id);
 CREATE INDEX sessions_expires_at_idx ON sessions (expires_at);
+
+CREATE TABLE price_archive_state (
+    id BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (id), -- ensures at most one row
+    archive_date DATE NOT NULL, -- the day the prices are for
+    archive_updated TIMESTAMPTZ NOT NULL, -- when the archive was published
+    imported_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
