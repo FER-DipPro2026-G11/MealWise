@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/useAuth";
 import ErrorMessage from "../components/ErrorMessage";
 import AvatarEditor from "../components/AvatarEditor";
+import GoogleSignIn from "../components/GoogleSignIn";
 
 function Home() {
     const { t } = useTranslation();
@@ -27,6 +28,7 @@ function Home() {
                         </button>
                     </p>
                     <ErrorMessage error={logout.error} />
+                    <GoogleSignIn link />
                 </>
             ) : (
                 <p>

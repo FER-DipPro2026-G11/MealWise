@@ -2,6 +2,7 @@ import { Link, Navigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/useAuth";
 import ErrorMessage from "../components/ErrorMessage";
+import GoogleSignIn from "../components/GoogleSignIn";
 
 // Must match server/src/utils/credentials.js (also the pattern below)
 const USERNAME_MIN_LENGTH = 3;
@@ -79,6 +80,7 @@ function Register() {
                         : t("auth.registerButton")}
                 </button>
             </form>
+            <GoogleSignIn />
             <p>
                 {t("auth.haveAccount")}{" "}
                 <Link to="/login">{t("auth.loginLink")}</Link>

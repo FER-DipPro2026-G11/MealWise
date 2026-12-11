@@ -1,4 +1,5 @@
 import express from "express";
+import createGoogleRouter from "./google.js";
 import { SESSION_COOKIE, sessionCookieOptions } from "../middleware/auth.js";
 import { createUser, findUserByLogin } from "../repositories/userRepository.js";
 import {
@@ -49,6 +50,14 @@ async function startSession(req, res, userId) {
         expires: expiresAt,
     });
 }
+
+router.use(
+    "/google",
+    createGoogleRouter({
+        startSession,
+        dummyPasswordHash: DUMMY_PASSWORD_HASH,
+    }),
+);
 
 // Body: { username, email, password }
 router.post("/register", registerRateLimit, async (req, res) => {
@@ -124,7 +133,7 @@ router.post(
             user?.passwordHash ?? DUMMY_PASSWORD_HASH,
         );
 
-        if (!user || !passwordMatches) {
+        if (!user?.passwordHash || !passwordMatches) {
             return sendError(
                 res,
                 401,
