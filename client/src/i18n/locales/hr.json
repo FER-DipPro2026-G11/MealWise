@@ -1,35 +1,62 @@
 {
     "common": {
-        "loading": "Učitavanje..."
+        "loading": "Učitavanje...",
+        "tryAgain": "Pokušaj ponovno",
+        "save": "Spremi",
+        "saving": "Spremanje...",
+        "cancel": "Odustani"
+    },
+    "app": {
+        "skipToContent": "Preskoči na glavni sadržaj",
+        "connecting": "Povezivanje s MealWiseom...",
+        "footer": "Planirajte obroke. Kupujte promišljeno."
     },
     "language": {
         "label": "Jezik"
     },
-    "home": {
-        "title": "Početna stranica",
-        "welcome": "Dobrodošli u MealWise, vašeg pomoćnika za planiranje obroka.",
-        "loggedInAs": "Prijavljeni ste kao {{username}}.",
-        "logout": "Odjava",
-        "login": "Prijava",
-        "register": "Registracija"
+    "theme": {
+        "label": "Tema",
+        "system": "Sustav",
+        "light": "Svijetla",
+        "dark": "Tamna"
     },
-    "auth": {
+    "intro": {
+        "eyebrow": "Planiranje obroka prema vama",
+        "title": "Dobri obroci. U vašem budžetu.",
+        "description": "Planirajte obroke prema svojem ukusu, namirnicama koje već imate i iznosu koji želite potrošiti.",
+        "budget": "Budžet",
+        "budgetNote": "Vi određujete iznos",
+        "budgetDescription": "Odredite koliko želite potrošiti na namirnice.",
+        "preferences": "Preferencije",
+        "preferencesNote": "Prema vašem ukusu",
+        "preferencesDescription": "Uključite namirnice i obroke koje volite.",
+        "pantry": "Vaše zalihe",
+        "pantryNote": "Iskoristite što imate",
+        "pantryDescription": "Iskoristite namirnice koje već imate kod kuće.",
+        "planTitle": "Vaš MealWise plan",
+        "planResult": "Jelovnik, recepti i popis za kupnju."
+    },
+    "home": {
+        "signIn": "Prijavite se",
+        "welcomeTitle": "Malo planiranja. Više izbora.",
+        "welcomeDescription": "MealWise povezuje vaš budžet, prehrambene preferencije i namirnice kako bi vam pomogao planirati obroke i kupnju."
+    },
+    "login": {
+        "title": "Prijava",
+        "description": "Prijavite se ili izradite MealWise račun putem Googlea."
+    },
+    "google": {
+        "title": "Nastavite putem Googlea",
+        "preparing": "Priprema Google prijave...",
+        "verifying": "Provjera Google računa...",
+        "restart": "Ponovno pokreni Google prijavu"
+    },
+    "account": {
+        "title": "Vaš račun",
         "username": "Korisničko ime",
         "usernameHint": "{{min}}-{{max}} znakova: slova, brojevi i donje crte",
-        "usernameOrEmail": "Korisničko ime ili email",
-        "email": "Email",
-        "password": "Lozinka",
-        "passwordHint": "Najmanje {{min}} znakova",
-        "loginTitle": "Prijava",
-        "loginButton": "Prijavi se",
-        "loggingIn": "Prijava...",
-        "noAccount": "Nemate račun?",
-        "registerLink": "Registrirajte se",
-        "registerTitle": "Registracija",
-        "registerButton": "Registriraj se",
-        "registering": "Registracija...",
-        "haveAccount": "Već imate račun?",
-        "loginLink": "Prijavite se"
+        "changeUsername": "Promijeni korisničko ime",
+        "logout": "Odjava"
     },
     "avatar": {
         "alt": "Profilna slika",
@@ -50,21 +77,20 @@
     "errors": {
         "INVALID_USERNAME": "Korisničko ime mora imati {{min}}-{{max}} znakova i smije sadržavati samo slova, brojeve i donje crte.",
         "USERNAME_TAKEN": "Korisničko ime je već zauzeto.",
-        "INVALID_EMAIL": "Unesite ispravnu email adresu.",
-        "INVALID_PASSWORD_LENGTH": "Lozinka mora imati između {{min}} i {{max}} znakova.",
-        "EMAIL_TAKEN": "Email je već registriran.",
-        "INVALID_CREDENTIALS": "Neispravno korisničko ime/email ili lozinka.",
         "NOT_AUTHENTICATED": "Niste prijavljeni.",
-        "TOO_MANY_LOGIN_ATTEMPTS": "Previše neuspjelih pokušaja prijave. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} }).",
-        "TOO_MANY_REGISTRATIONS": "Previše registracija s ove mreže. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} }).",
-        "TOO_MANY_AVATAR_UPLOADS": "Previše promjena slike. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} }).",
+        "TOO_MANY_SIGN_IN_ATTEMPTS": "Previše pokušaja prijave. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} }).",
         "IMAGE_TOO_LARGE": "Slika je prevelika. Najveća dopuštena veličina je {{maxMb}} MB.",
         "IMAGE_DIMENSIONS_TOO_LARGE": "Rezolucija slike je prevelika. Najviše je dopušteno {{maxMegapixels}} megapiksela.",
         "INVALID_IMAGE": "Datoteka nije podržana slika. Koristite JPEG, PNG, WebP, GIF ili AVIF.",
         "NOT_FOUND": "Traženi resurs nije pronađen.",
         "INVALID_REQUEST": "Neispravan zahtjev.",
-        "SERVER_ERROR": "Došlo je do greške na serveru. Pokušajte ponovno.",
-        "NETWORK_ERROR": "Nije moguće spojiti se na server. Provjerite internetsku vezu.",
-        "UNKNOWN": "Došlo je do neočekivane greške."
+        "SERVER_ERROR": "Zahtjev nije moguće dovršiti. Pokušajte ponovno za nekoliko trenutaka.",
+        "NETWORK_ERROR": "Povezivanje s MealWiseom nije uspjelo. Pokušajte ponovno.",
+        "UNKNOWN": "Došlo je do neočekivane greške.",
+        "GOOGLE_RESTART": "Ovaj je pokušaj prijave istekao ili ga nije moguće potvrditi. Ponovno pokrenite Google prijavu.",
+        "GOOGLE_INVALID_TOKEN": "Google prijavu nije moguće provjeriti. Ponovno pokrenite prijavu i pokušajte opet.",
+        "GOOGLE_ALREADY_SIGNED_IN": "Već ste prijavljeni. Odjavite se prije promjene računa.",
+        "GOOGLE_CONFIG_FAILED": "Google prijava trenutačno nije dostupna. Pokušajte ponovno.",
+        "GOOGLE_SCRIPT_FAILED": "Gumb za Google prijavu nije moguće učitati. Provjerite vezu ili postavke preglednika."
     }
 }

@@ -1,35 +1,62 @@
 {
     "common": {
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "tryAgain": "Try again",
+        "save": "Save",
+        "saving": "Saving...",
+        "cancel": "Cancel"
+    },
+    "app": {
+        "skipToContent": "Skip to main content",
+        "connecting": "Connecting to MealWise...",
+        "footer": "Plan meals. Shop thoughtfully."
     },
     "language": {
         "label": "Language"
     },
-    "home": {
-        "title": "Home",
-        "welcome": "Welcome to MealWise, your meal planning assistant.",
-        "loggedInAs": "Logged in as {{username}}.",
-        "logout": "Log out",
-        "login": "Log in",
-        "register": "Sign up"
+    "theme": {
+        "label": "Theme",
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
     },
-    "auth": {
+    "intro": {
+        "eyebrow": "Meal planning, made personal",
+        "title": "Good food. A budget that works.",
+        "description": "Plan meals around what you enjoy, what you already have and what you want to spend.",
+        "budget": "Budget",
+        "budgetNote": "You set the limit",
+        "budgetDescription": "Choose how much to spend on your groceries.",
+        "preferences": "Preferences",
+        "preferencesNote": "Made for your taste",
+        "preferencesDescription": "Keep the foods you enjoy in your plan.",
+        "pantry": "Your pantry",
+        "pantryNote": "Start with what you have",
+        "pantryDescription": "Make use of ingredients already at home.",
+        "planTitle": "Your MealWise plan",
+        "planResult": "Meals, recipes and a shopping list."
+    },
+    "home": {
+        "signIn": "Sign in",
+        "welcomeTitle": "A little planning. More choice.",
+        "welcomeDescription": "MealWise brings your budget, food preferences and ingredients together to help you plan your meals and shopping."
+    },
+    "login": {
+        "title": "Sign in",
+        "description": "Sign in or create your MealWise account with Google."
+    },
+    "google": {
+        "title": "Continue with Google",
+        "preparing": "Preparing Google sign-in...",
+        "verifying": "Verifying your Google account...",
+        "restart": "Restart Google sign-in"
+    },
+    "account": {
+        "title": "Your account",
         "username": "Username",
         "usernameHint": "{{min}}-{{max}} characters: letters (including č, ć, đ, š, ž), numbers and underscores",
-        "usernameOrEmail": "Username or email",
-        "email": "Email",
-        "password": "Password",
-        "passwordHint": "At least {{min}} characters",
-        "loginTitle": "Log in",
-        "loginButton": "Log in",
-        "loggingIn": "Logging in...",
-        "noAccount": "Don't have an account?",
-        "registerLink": "Sign up",
-        "registerTitle": "Sign up",
-        "registerButton": "Sign up",
-        "registering": "Signing up...",
-        "haveAccount": "Already have an account?",
-        "loginLink": "Log in"
+        "changeUsername": "Change username",
+        "logout": "Log out"
     },
     "avatar": {
         "alt": "Profile picture",
@@ -49,21 +76,20 @@
     "errors": {
         "INVALID_USERNAME": "Username must be {{min}}-{{max}} characters long and contain only letters (including č, ć, đ, š, ž), numbers and underscores.",
         "USERNAME_TAKEN": "This username is already taken.",
-        "INVALID_EMAIL": "Please enter a valid email address.",
-        "INVALID_PASSWORD_LENGTH": "Password must be between {{min}} and {{max}} characters long.",
-        "EMAIL_TAKEN": "This email is already registered.",
-        "INVALID_CREDENTIALS": "Incorrect username/email or password.",
         "NOT_AUTHENTICATED": "You are not logged in.",
-        "TOO_MANY_LOGIN_ATTEMPTS": "Too many failed login attempts. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
-        "TOO_MANY_REGISTRATIONS": "Too many sign-ups from this network. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
-        "TOO_MANY_AVATAR_UPLOADS": "Too many picture uploads. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
+        "TOO_MANY_SIGN_IN_ATTEMPTS": "Too many sign-in attempts. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
         "IMAGE_TOO_LARGE": "The image is too large. The maximum is {{maxMb}} MB.",
         "IMAGE_DIMENSIONS_TOO_LARGE": "The image resolution is too high. The maximum is {{maxMegapixels}} megapixels.",
         "INVALID_IMAGE": "This file isn't a supported image. Use JPEG, PNG, WebP, GIF or AVIF.",
         "NOT_FOUND": "The requested resource was not found.",
         "INVALID_REQUEST": "Invalid request.",
-        "SERVER_ERROR": "Something went wrong on the server. Please try again.",
-        "NETWORK_ERROR": "Can't reach the server. Check your internet connection.",
-        "UNKNOWN": "Something went wrong."
+        "SERVER_ERROR": "We could not complete your request. Please try again shortly.",
+        "NETWORK_ERROR": "We could not connect to MealWise. Please try again.",
+        "UNKNOWN": "Something went wrong.",
+        "GOOGLE_RESTART": "This sign-in attempt expired or could not be confirmed. Restart Google sign-in.",
+        "GOOGLE_INVALID_TOKEN": "Google sign-in could not be verified. Please restart and try again.",
+        "GOOGLE_ALREADY_SIGNED_IN": "You are already signed in. Log out before switching accounts.",
+        "GOOGLE_CONFIG_FAILED": "Google sign-in is temporarily unavailable. Please try again.",
+        "GOOGLE_SCRIPT_FAILED": "The Google sign-in button could not load. Check your connection or browser settings."
     }
 }

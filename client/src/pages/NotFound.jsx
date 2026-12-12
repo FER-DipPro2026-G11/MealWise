@@ -5,7 +5,7 @@ function NotFound() {
     const { t } = useTranslation();
 
     return (
-        <div>
+        <div className="empty-page">
             <h1>{t("notFound.title")}</h1>
             <Link to="/">{t("notFound.backHome")}</Link>
         </div>

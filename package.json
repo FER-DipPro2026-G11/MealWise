@@ -19,7 +19,8 @@
         "lint": "npm run lint --workspaces",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "prepare": "husky"
+        "prepare": "husky",
+        "test": "npm run test --workspaces"
     },
     "lint-staged": {
         "*": "prettier --write --ignore-unknown"

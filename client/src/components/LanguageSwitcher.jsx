@@ -5,9 +5,10 @@ export default function LanguageSwitcher() {
     const { t, i18n } = useTranslation();
 
     return (
-        <label>
-            {t("language.label")}{" "}
+        <label className="compact-control">
+            <span>{t("language.label")}</span>
             <select
+                aria-label={t("language.label")}
                 value={i18n.resolvedLanguage}
                 onChange={(event) => i18n.changeLanguage(event.target.value)}
             >
