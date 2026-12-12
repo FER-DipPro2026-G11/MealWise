@@ -53,6 +53,14 @@ ime (`user` i 9 znamenki), koje kasnije može promijeniti na početnoj stranici.
 Pri svakoj prijavi email se osvježava prema Googleu. Email nije jedinstven i ne
 služi za prijavu.
 
+Testovi
+
+`npm test` pokreće sve testove (server i klijent). Serverski testovi su u
+`server/test/*.test.js` (Node test runner), a klijentski idu uz komponente kao
+`*.test.jsx` (Vitest). Serverski testovi koriste pravi Postgres u memoriji
+(PGlite) i lažni Google, pa ne trebaju `.env`, mrežu ni razvojnu bazu.
+Zajednička priprema je u `server/test/helpers.js`.
+
 Provjere prije PR-a:
 
 ```bash
@@ -60,7 +68,7 @@ npm run format
 npm run format:check
 npm run lint
 npm run build
-npm run test:auth
+npm test
 ```
 
 Ručna provjera uz razvojnu bazu uključuje novu Google registraciju, ponovnu

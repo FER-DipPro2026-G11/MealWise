@@ -34,5 +34,5 @@ jobs:
             - name: Build
               run: npm run build
 
-            - name: Authentication regression checks
-              run: npm run test:auth
+            - name: Test
+              run: npm test
