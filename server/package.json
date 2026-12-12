@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "node --env-file=../.env --watch src/index.js",
+        "dev": "nodemon --config nodemon.json src/index.js",
         "start": "node --env-file-if-exists=../.env src/index.js",
         "db:reset": "node --env-file-if-exists=../.env src/db/scripts/reset.js",
         "db:dump": "node --env-file-if-exists=../.env src/db/scripts/dump.js",
@@ -14,7 +14,8 @@
         "@eslint/js": "^10.0.1",
         "eslint": "^10.15.0",
         "eslint-config-prettier": "^10.1.8",
-        "globals": "^17.14.0"
+        "globals": "^17.14.0",
+        "nodemon": "^3.1.14"
     },
     "dependencies": {
         "cookie-parser": "^1.4.7",
