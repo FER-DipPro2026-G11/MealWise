@@ -24,13 +24,14 @@ function encodeBody(body) {
 // Thin wrapper around fetch for our own API: sends/parses JSON and turns
 // non-2xx responses into ApiError with the server's error code.
 // Used inside TanStack Query hooks, which add caching and retries on top.
-export async function api(path, { method = "GET", body } = {}) {
+export async function api(path, { method = "GET", body, signal } = {}) {
     let response;
     try {
         response = await fetch(`/api${path}`, {
             method,
             ...encodeBody(body),
             credentials: "same-origin", // send the session cookie
+            signal,
         });
     } catch {
         throw new ApiError({

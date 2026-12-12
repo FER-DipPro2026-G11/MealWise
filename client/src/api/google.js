@@ -2,11 +2,29 @@ import { api } from "./client";
 
 let configRequest;
 
-//React StrictMode can start the mount effect twice. Share the in-flight
-//request so both effects receive the same cookie-bound nonce
+async function loadConfig() {
+    for (let attempt = 0; ; attempt += 1) {
+        try {
+            return await api("/auth/google/config", {
+                signal: AbortSignal.timeout(10000),
+            });
+        } catch (error) {
+            if (attempt >= 2 || (error.status !== 0 && error.status < 500)) {
+                throw error;
+            }
+
+            await new Promise((resolve) =>
+                setTimeout(resolve, 500 * (attempt + 1)),
+            );
+        }
+    }
+}
+
+// Share the in-flight request because React StrictMode can run effects twice.
+// Both callers must receive the same cookie-bound nonce.
 export function fetchGoogleConfig() {
     if (!configRequest) {
-        configRequest = api("/auth/google/config").finally(() => {
+        configRequest = loadConfig().finally(() => {
             configRequest = null;
         });
     }

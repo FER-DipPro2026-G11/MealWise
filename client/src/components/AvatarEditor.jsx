@@ -45,7 +45,7 @@ export default function AvatarEditor() {
     else if (user.avatarUrl) uploadLabel = t("avatar.change");
 
     return (
-        <div>
+        <div className="avatar-editor">
             <Avatar user={user} />
             <p>
                 <button

@@ -53,6 +53,8 @@ export default function GoogleSignIn({ link = false }) {
         if (!config?.clientId || !ready || linked) return;
         let cancelled = false;
         const container = buttonRef.current;
+        let resizeObserver;
+
         loadGoogleIdentity().then(
             (google) => {
                 if (cancelled) return;
@@ -73,12 +75,24 @@ export default function GoogleSignIn({ link = false }) {
                         });
                     },
                 });
-                google.renderButton(container, {
-                    type: "standard",
-                    theme: "outline",
-                    size: "large",
-                    locale,
-                });
+
+                function renderButton() {
+                    if (!container.clientWidth) return;
+
+                    container.replaceChildren();
+
+                    google.renderButton(container, {
+                        type: "standard",
+                        theme: "outline",
+                        size: "large",
+                        locale,
+                        width: Math.min(360, container.clientWidth),
+                    });
+                }
+
+                renderButton();
+                resizeObserver = new ResizeObserver(renderButton);
+                resizeObserver.observe(container);
             },
             () => {
                 if (!cancelled) setLocalError("GOOGLE_SCRIPT_FAILED");
@@ -86,6 +100,7 @@ export default function GoogleSignIn({ link = false }) {
         );
         return () => {
             cancelled = true;
+            resizeObserver?.disconnect();
             container?.replaceChildren();
         };
     }, [config, ready, linked, mutate, link, locale]);
@@ -114,7 +129,10 @@ export default function GoogleSignIn({ link = false }) {
     if (linked || config?.linked) return <p>{t("google.linked")}</p>;
 
     return (
-        <section aria-label={t(link ? "google.linkTitle" : "google.title")}>
+        <section
+            className="google-auth"
+            aria-label={t(link ? "google.linkTitle" : "google.title")}
+        >
             <h2>{t(link ? "google.linkTitle" : "google.title")}</h2>
             {link && (
                 <form
@@ -138,7 +156,11 @@ export default function GoogleSignIn({ link = false }) {
                     </button>
                 </form>
             )}
-            {!config && !localError && <p>{t("common.loading")}</p>}
+            {!config && !localError && (
+                <p className="notice notice-loading" role="status">
+                    {t("design.connectingGoogle")}
+                </p>
+            )}
             <div
                 ref={buttonRef}
                 hidden={!ready || needsUsername || isPending}
@@ -165,7 +187,11 @@ export default function GoogleSignIn({ link = false }) {
                 </form>
             )}
             <ErrorMessage error={error} />
-            {localError && <p role="alert">{t(`errors.${localError}`)}</p>}
+            {localError && (
+                <p className="notice notice-error" role="alert">
+                    {t(`errors.${localError}`)}
+                </p>
+            )}
             {(localError || error || needsUsername) && (
                 <button type="button" onClick={restart} disabled={isPending}>
                     {t("google.restart")}

@@ -4,6 +4,24 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>MealWise</title>
+        <meta name="theme-color" content="#2f5233" />
+        <script>
+            try {
+                const saved = localStorage.getItem("mealwise-theme");
+                document.documentElement.dataset.theme =
+                    saved === "dark" || saved === "light"
+                        ? saved
+                        : matchMedia("(prefers-color-scheme: dark)").matches
+                          ? "dark"
+                          : "light";
+            } catch {
+                document.documentElement.dataset.theme = matchMedia(
+                    "(prefers-color-scheme: dark)",
+                ).matches
+                    ? "dark"
+                    : "light";
+            }
+        </script>
     </head>
     <body>
         <div id="root"></div>
