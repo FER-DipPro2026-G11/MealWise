@@ -22,6 +22,7 @@
         "passwordHint": "At least {{min}} characters",
         "loginTitle": "Log in",
         "loginButton": "Log in",
+        "googleAccountHint": "If you created your account with Google, use the Google sign-in button.",
         "loggingIn": "Logging in...",
         "noAccount": "Don't have an account?",
         "registerLink": "Sign up",
@@ -64,6 +65,25 @@
         "INVALID_REQUEST": "Invalid request.",
         "SERVER_ERROR": "Something went wrong on the server. Please try again.",
         "NETWORK_ERROR": "Can't reach the server. Check your internet connection.",
-        "UNKNOWN": "Something went wrong."
+        "UNKNOWN": "Something went wrong.",
+        "GOOGLE_UNAVAILABLE": "Google sign-in is currently unavailable.",
+        "GOOGLE_RESTART": "This sign-in attempt expired or could not be confirmed. Restart Google sign-in.",
+        "GOOGLE_INVALID_TOKEN": "Google sign-in could not be verified. Please restart and try again.",
+        "GOOGLE_ACCOUNT_EXISTS": "An account with this email already exists. Log in with your MealWise password, then connect Google from the home page.",
+        "GOOGLE_ALREADY_SIGNED_IN": "You are already signed in. Log out before switching accounts.",
+        "GOOGLE_LINK_CONFLICT": "This Google account is already connected to another user, or your MealWise account already has a Google connection.",
+        "GOOGLE_CONFIG_FAILED": "Google sign-in settings could not be loaded. Check that the server is available.",
+        "GOOGLE_SCRIPT_FAILED": "The Google sign-in button could not load. Check your connection or browser settings."
+    },
+    "google": {
+        "title": "Continue with Google",
+        "linkTitle": "Connect your Google account",
+        "currentPassword": "Confirm your current MealWise password",
+        "confirmLink": "Choose Google account",
+        "linked": "Google account connected.",
+        "signingIn": "Verifying your Google account...",
+        "chooseUsername": "Choose a MealWise username to complete your account.",
+        "finishRegistration": "Create MealWise account",
+        "restart": "Restart Google sign-in"
     }
 }

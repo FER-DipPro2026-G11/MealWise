@@ -2,6 +2,7 @@ import { Link, Navigate, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/useAuth";
 import ErrorMessage from "../components/ErrorMessage";
+import GoogleSignIn from "../components/GoogleSignIn";
 
 function Login() {
     const { t } = useTranslation();
@@ -52,6 +53,8 @@ function Login() {
                         : t("auth.loginButton")}
                 </button>
             </form>
+            <p>{t("auth.googleAccountHint")}</p>
+            <GoogleSignIn />
             <p>
                 {t("auth.noAccount")}{" "}
                 <Link to="/register">{t("auth.registerLink")}</Link>

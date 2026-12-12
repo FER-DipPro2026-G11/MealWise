@@ -27,6 +27,7 @@ export async function hashPassword(password) {
 }
 
 export async function verifyPassword(password, stored) {
+    if (typeof stored !== "string") return false;
     const parsed = parseHash(stored);
     if (!parsed) return false;
 

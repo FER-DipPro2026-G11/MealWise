@@ -19,7 +19,9 @@
         "lint": "npm run lint --workspaces",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "prepare": "husky"
+        "prepare": "husky",
+        "db:migrate:google": "npm run db:migrate:google -w server",
+        "test:auth": "node --test server/test/google.test.js"
     },
     "lint-staged": {
         "*": "prettier --write --ignore-unknown"
