@@ -56,7 +56,9 @@ app.use((err, req, res, next) => {
     sendError(res, 500, "SERVER_ERROR", "Internal server error");
 });
 
+console.time("Database startup");
 await initDatabaseIfEmpty();
+console.timeEnd("Database startup");
 
 const port = ((value) => {
     if (value === undefined || value.trim() === "") return 3000;
