@@ -18,6 +18,16 @@ Lint i formatiranje:
 
 Formatiranje bi se trebalo i automatski pokrenuti prilikom svakog commita.
 
+Baza podataka
+
+Cijela shema je u `server/src/db/schema.sql`, a početni podaci u
+`server/src/db/seed.sql`. Migracija nema: nakon promjene tih datoteka pokrenite
+`npm run db:reset`, koji briše sve podatke i ponovno stvara bazu iz njih.
+Server pri pokretanju sam postavlja praznu bazu, a odbija se pokrenuti ako je
+baza postavljena iz drugačijeg `schema.sql`/`seed.sql` (tada pokrenite
+`npm run db:reset`). `npm run db:dump` i `npm run db:restore` spremaju i vraćaju
+cijelu bazu.
+
 Prijava putem Googlea
 
 U Google Auth Platformu izradite OAuth klijent vrste **Web application**.
@@ -32,10 +42,7 @@ GOOGLE_CLIENT_ID=vas-client-id.apps.googleusercontent.com
 APP_ORIGIN=http://localhost:5173
 ```
 
-Nakon preuzimanja promjena pokrenite `npm install`. Na postojećoj razvojnoj bazi
-jednom pokrenite `npm run db:migrate:google`. Migracija se može ponoviti i čuva
-postojeće korisnike i sesije. Za novu praznu bazu potrebne tablice stvara postojeći
-postupak inicijalizacije. `db:reset` briše podatke i nije potreban za ovu migraciju.
+Nakon preuzimanja promjena pokrenite `npm install`.
 
 Za objavljenu aplikaciju dodajte njezin HTTPS origin u Google klijent i postavite
 isti origin u `APP_ORIGIN` na Renderu. `GOOGLE_CLIENT_ID` postavite na serveru.

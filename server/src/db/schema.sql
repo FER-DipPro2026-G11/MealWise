@@ -1,3 +1,6 @@
+-- The whole database schema. There are no migrations: after changing this
+-- file (or seed.sql), run `npm run db:reset` to recreate the database.
+
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     username TEXT NOT NULL, -- as typed; unique ignoring case (index below)

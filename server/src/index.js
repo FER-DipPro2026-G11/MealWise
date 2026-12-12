@@ -3,7 +3,7 @@ import cookieParser from "cookie-parser";
 import path from "path";
 import { fileURLToPath } from "url";
 import api_router from "./routes/api.js";
-import { initDatabaseIfEmpty } from "./db/setup.js";
+import { initDatabase } from "./db/setup.js";
 import { sendError } from "./utils/apiError.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -57,7 +57,7 @@ app.use((err, req, res, next) => {
 });
 
 console.time("Database startup");
-await initDatabaseIfEmpty();
+await initDatabase();
 console.timeEnd("Database startup");
 
 const port = ((value) => {

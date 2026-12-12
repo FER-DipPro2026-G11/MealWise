@@ -8,8 +8,7 @@
         "db:reset": "node --env-file-if-exists=../.env src/db/scripts/reset.js",
         "db:dump": "node --env-file-if-exists=../.env src/db/scripts/dump.js",
         "db:restore": "node --env-file-if-exists=../.env src/db/scripts/restore.js",
-        "lint": "eslint .",
-        "db:migrate:google": "node --env-file-if-exists=../.env src/db/scripts/migrateGoogle.js"
+        "lint": "eslint ."
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

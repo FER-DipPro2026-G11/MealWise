@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import pool from "./pool.js";
 
@@ -7,19 +8,34 @@ const SEED_FILE = new URL("./seed.sql", import.meta.url);
 // Arbitrary constant; makes sure only one process sets up the database at a time.
 const SETUP_LOCK_ID = 7_315_002;
 
-// True if the SQL contains nothing but whitespace and `--` comments.
-function isEmptySql(sql) {
-    return sql.replace(/--.*$/gm, "").trim() === "";
+// The SQL without `--` comments and with whitespace collapsed, so editing
+// comments or formatting doesn't count as a schema change.
+function stripSql(sql) {
+    return sql.replace(/--.*$/gm, "").replace(/\s+/g, " ").trim();
 }
 
-async function runSqlFile(client, file) {
-    const sql = await fs.readFile(file, "utf8");
-    if (!isEmptySql(sql)) await client.query(sql);
+async function readSqlFiles() {
+    return Promise.all(
+        [SCHEMA_FILE, SEED_FILE].map((file) => fs.readFile(file, "utf8")),
+    );
+}
+
+// Identifies the current schema.sql + seed.sql. Stored in the database by
+// applySchemaAndSeed, so server start can tell if the database is outdated.
+async function schemaFingerprint() {
+    const hash = crypto.createHash("sha256");
+    for (const sql of await readSqlFiles()) hash.update(stripSql(sql) + "\0");
+    return hash.digest("hex");
 }
 
 async function applySchemaAndSeed(client) {
-    await runSqlFile(client, SCHEMA_FILE);
-    await runSqlFile(client, SEED_FILE);
+    for (const sql of await readSqlFiles()) {
+        if (stripSql(sql) !== "") await client.query(sql);
+    }
+    await client.query("CREATE TABLE schema_info (fingerprint TEXT NOT NULL)");
+    await client.query("INSERT INTO schema_info (fingerprint) VALUES ($1)", [
+        await schemaFingerprint(),
+    ]);
 }
 
 // Runs fn inside one transaction: if any statement fails, nothing changes.
@@ -49,16 +65,39 @@ async function hasTables(client) {
     return rows[0].has_tables;
 }
 
-// Called on server start: sets up a brand-new database, leaves an existing
-// one alone. Schema changes need `npm run db:reset`.
-export async function initDatabaseIfEmpty() {
-    const initialized = await inTransaction(async (client) => {
-        if (await hasTables(client)) return false;
-        await applySchemaAndSeed(client);
-        return true;
+// Fingerprint the database was set up with, or null if it has none (set up
+// before fingerprints existed).
+async function storedFingerprint(client) {
+    const { rows } = await client.query(
+        "SELECT to_regclass('public.schema_info') IS NOT NULL AS exists",
+    );
+    if (!rows[0].exists) return null;
+    const result = await client.query("SELECT fingerprint FROM schema_info");
+    return result.rows[0]?.fingerprint ?? null;
+}
+
+// Called on server start: sets up a brand-new database, and refuses to start
+// on one set up from a different schema.sql/seed.sql. There are no
+// migrations: schema changes need `npm run db:reset`.
+export async function initDatabase() {
+    const status = await inTransaction(async (client) => {
+        if (!(await hasTables(client))) {
+            await applySchemaAndSeed(client);
+            return "created";
+        }
+        const current = await schemaFingerprint();
+        return (await storedFingerprint(client)) === current
+            ? "current"
+            : "outdated";
     });
-    if (initialized) {
+    if (status === "created") {
         console.log("Empty database: created schema and inserted seed data");
+    }
+    if (status === "outdated") {
+        throw new Error(
+            "The database was set up from a different schema.sql/seed.sql. " +
+                "Run `npm run db:reset` to recreate it (deletes all data).",
+        );
     }
 }
 
