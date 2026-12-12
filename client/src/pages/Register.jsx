@@ -3,17 +3,17 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/useAuth";
 import ErrorMessage from "../components/ErrorMessage";
 import GoogleSignIn from "../components/GoogleSignIn";
+import AuthLayout from "../components/AuthLayout";
+import PasswordField from "../components/PasswordField";
 
-// Must match server/src/utils/credentials.js (also the pattern below)
 const USERNAME_MIN_LENGTH = 3;
 const USERNAME_MAX_LENGTH = 30;
 const MIN_PASSWORD_LENGTH = 8;
 
-function Register() {
+export default function Register() {
     const { t } = useTranslation();
-    const { user, register } = useAuth();
+    const { user, register, isLoading } = useAuth();
 
-    // The server logs the new user in right away.
     if (user) return <Navigate to="/" replace />;
 
     function handleSubmit(event) {
@@ -27,9 +27,11 @@ function Register() {
     }
 
     return (
-        <div>
-            <h1>{t("auth.registerTitle")}</h1>
-            <form onSubmit={handleSubmit}>
+        <AuthLayout
+            title={t("auth.registerTitle")}
+            description={t("design.registerDescription")}
+        >
+            <form onSubmit={handleSubmit} aria-busy={register.isPending}>
                 <label>
                     {t("auth.username")}
                     <input
@@ -59,34 +61,32 @@ function Register() {
                         required
                     />
                 </label>
-                <label>
-                    {t("auth.password")}
-                    <input
-                        type="password"
-                        name="password"
-                        autoComplete="new-password"
-                        minLength={MIN_PASSWORD_LENGTH}
-                        aria-describedby="password-hint"
-                        required
-                    />
-                </label>
+                <PasswordField
+                    name="password"
+                    autoComplete="new-password"
+                    minLength={MIN_PASSWORD_LENGTH}
+                    aria-describedby="password-hint"
+                    required
+                />
                 <small id="password-hint">
                     {t("auth.passwordHint", { min: MIN_PASSWORD_LENGTH })}
                 </small>
                 <ErrorMessage error={register.error} />
-                <button type="submit" disabled={register.isPending}>
+                <button
+                    className="button-primary"
+                    type="submit"
+                    disabled={register.isPending || isLoading}
+                >
                     {register.isPending
                         ? t("auth.registering")
                         : t("auth.registerButton")}
                 </button>
             </form>
             <GoogleSignIn />
-            <p>
+            <p className="auth-switch">
                 {t("auth.haveAccount")}{" "}
                 <Link to="/login">{t("auth.loginLink")}</Link>
             </p>
-        </div>
+        </AuthLayout>
     );
 }
-
-export default Register;

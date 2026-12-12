@@ -9,5 +9,9 @@ export default function ErrorMessage({ error }) {
     const key = `errors.${error.code}`;
     const text = i18n.exists(key) ? t(key, error.params) : t("errors.UNKNOWN");
 
-    return <p role="alert">{text}</p>;
+    return (
+        <p className="notice notice-error" role="alert">
+            {text}
+        </p>
+    );
 }

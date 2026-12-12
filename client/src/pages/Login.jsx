@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/useAuth";
 import ErrorMessage from "../components/ErrorMessage";
 import GoogleSignIn from "../components/GoogleSignIn";
+import AuthLayout from "../components/AuthLayout";
+import PasswordField from "../components/PasswordField";
 
-function Login() {
+export default function Login() {
     const { t } = useTranslation();
-    const { user, login } = useAuth();
+    const { user, login, isLoading } = useAuth();
     const location = useLocation();
 
     // Already logged in (or just logged in): go where the user was headed.
@@ -24,9 +26,11 @@ function Login() {
     }
 
     return (
-        <div>
-            <h1>{t("auth.loginTitle")}</h1>
-            <form onSubmit={handleSubmit}>
+        <AuthLayout
+            title={t("auth.loginTitle")}
+            description={t("design.loginDescription")}
+        >
+            <form onSubmit={handleSubmit} aria-busy={login.isPending}>
                 <label>
                     {t("auth.usernameOrEmail")}
                     <input
@@ -37,30 +41,28 @@ function Login() {
                         required
                     />
                 </label>
-                <label>
-                    {t("auth.password")}
-                    <input
-                        type="password"
-                        name="password"
-                        autoComplete="current-password"
-                        required
-                    />
-                </label>
+                <PasswordField
+                    name="password"
+                    autoComplete="current-password"
+                    required
+                />
                 <ErrorMessage error={login.error} />
-                <button type="submit" disabled={login.isPending}>
+                <button
+                    className="button-primary"
+                    type="submit"
+                    disabled={login.isPending || isLoading}
+                >
                     {login.isPending
                         ? t("auth.loggingIn")
                         : t("auth.loginButton")}
                 </button>
             </form>
-            <p>{t("auth.googleAccountHint")}</p>
+            <p className="form-hint">{t("auth.googleAccountHint")}</p>
             <GoogleSignIn />
-            <p>
+            <p className="auth-switch">
                 {t("auth.noAccount")}{" "}
                 <Link to="/register">{t("auth.registerLink")}</Link>
             </p>
-        </div>
+        </AuthLayout>
     );
 }
-
-export default Login;

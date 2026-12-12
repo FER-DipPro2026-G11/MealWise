@@ -13,7 +13,13 @@ export default function AuthProvider({ children }) {
 
     // Asks the server who is logged in (the cookie is sent automatically).
     // Only changes through the mutations below, so it never goes stale.
-    const { data: user, isPending } = useQuery({
+    const {
+        data: user,
+        isPending,
+        isFetching,
+        error,
+        refetch,
+    } = useQuery({
         queryKey: CURRENT_USER_KEY,
         queryFn: fetchCurrentUser,
         staleTime: Infinity,
@@ -38,7 +44,9 @@ export default function AuthProvider({ children }) {
 
     const value = {
         user: user ?? null,
-        isLoading: isPending,
+        isLoading: isPending && isFetching,
+        connectionError: error,
+        retryConnection: refetch,
         login,
         register,
         logout,

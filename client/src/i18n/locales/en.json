@@ -30,7 +30,9 @@
         "registerButton": "Sign up",
         "registering": "Signing up...",
         "haveAccount": "Already have an account?",
-        "loginLink": "Log in"
+        "loginLink": "Log in",
+        "showPassword": "Show",
+        "hidePassword": "Hide"
     },
     "avatar": {
         "alt": "Profile picture",
@@ -63,8 +65,8 @@
         "INVALID_IMAGE": "This file isn't a supported image. Use JPEG, PNG, WebP, GIF or AVIF.",
         "NOT_FOUND": "The requested resource was not found.",
         "INVALID_REQUEST": "Invalid request.",
-        "SERVER_ERROR": "Something went wrong on the server. Please try again.",
-        "NETWORK_ERROR": "Can't reach the server. Check your internet connection.",
+        "SERVER_ERROR": "We could not complete your request. Please try again shortly.",
+        "NETWORK_ERROR": "We could not connect to MealWise. Please try again.",
         "UNKNOWN": "Something went wrong.",
         "GOOGLE_UNAVAILABLE": "Google sign-in is currently unavailable.",
         "GOOGLE_RESTART": "This sign-in attempt expired or could not be confirmed. Restart Google sign-in.",
@@ -72,7 +74,7 @@
         "GOOGLE_ACCOUNT_EXISTS": "An account with this email already exists. Log in with your MealWise password, then connect Google from the home page.",
         "GOOGLE_ALREADY_SIGNED_IN": "You are already signed in. Log out before switching accounts.",
         "GOOGLE_LINK_CONFLICT": "This Google account is already connected to another user, or your MealWise account already has a Google connection.",
-        "GOOGLE_CONFIG_FAILED": "Google sign-in settings could not be loaded. Check that the server is available.",
+        "GOOGLE_CONFIG_FAILED": "Google sign-in is temporarily unavailable. Please try again.",
         "GOOGLE_SCRIPT_FAILED": "The Google sign-in button could not load. Check your connection or browser settings."
     },
     "google": {
@@ -85,5 +87,37 @@
         "chooseUsername": "Choose a MealWise username to complete your account.",
         "finishRegistration": "Create MealWise account",
         "restart": "Restart Google sign-in"
+    },
+    "design": {
+        "heroTitle": "Good food. A budget that works.",
+        "heroDescription": "Plan meals around what you enjoy, what you already have and what you want to spend.",
+        "receiptTitle": "Your MealWise plan",
+        "budget": "Budget",
+        "yourChoice": "You set the limit",
+        "preferences": "Preferences",
+        "yourTaste": "Made for your taste",
+        "pantry": "Your pantry",
+        "useWhatYouHave": "Start with what you have",
+        "receiptResult": "Meals, recipes and a shopping list.",
+        "skipToContent": "Skip to main content",
+        "connecting": "Connecting to MealWise…",
+        "connectingGoogle": "Preparing Google sign-in…",
+        "retry": "Try again",
+        "footer": "Plan meals. Shop thoughtfully.",
+        "loginDescription": "Welcome back. Sign in to your MealWise account.",
+        "registerDescription": "Create your account with a password or continue with Google.",
+        "homeEyebrow": "Meal planning, made personal",
+        "budgetDescription": "Choose how much to spend on your groceries.",
+        "preferencesDescription": "Keep the foods you enjoy in your plan.",
+        "pantryDescription": "Make use of ingredients already at home.",
+        "accountTitle": "Your account",
+        "welcomeTitle": "A little planning. More choice.",
+        "welcomeDescription": "MealWise brings your budget, food preferences and ingredients together to help you plan your meals and shopping."
+    },
+    "appearance": {
+        "label": "Theme",
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
     }
 }

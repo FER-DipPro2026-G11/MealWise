@@ -30,7 +30,9 @@
         "registerButton": "Registriraj se",
         "registering": "Registracija...",
         "haveAccount": "Već imate račun?",
-        "loginLink": "Prijavite se"
+        "loginLink": "Prijavite se",
+        "showPassword": "Prikaži",
+        "hidePassword": "Sakrij"
     },
     "avatar": {
         "alt": "Profilna slika",
@@ -64,8 +66,8 @@
         "INVALID_IMAGE": "Datoteka nije podržana slika. Koristite JPEG, PNG, WebP, GIF ili AVIF.",
         "NOT_FOUND": "Traženi resurs nije pronađen.",
         "INVALID_REQUEST": "Neispravan zahtjev.",
-        "SERVER_ERROR": "Došlo je do greške na serveru. Pokušajte ponovno.",
-        "NETWORK_ERROR": "Nije moguće spojiti se na server. Provjerite internetsku vezu.",
+        "SERVER_ERROR": "Zahtjev nije moguće dovršiti. Pokušajte ponovno za nekoliko trenutaka.",
+        "NETWORK_ERROR": "Povezivanje s MealWiseom nije uspjelo. Pokušajte ponovno.",
         "UNKNOWN": "Došlo je do neočekivane greške.",
         "GOOGLE_UNAVAILABLE": "Prijava putem Googlea trenutačno nije dostupna.",
         "GOOGLE_RESTART": "Ovaj je pokušaj prijave istekao ili ga nije moguće potvrditi. Ponovno pokrenite Google prijavu.",
@@ -73,7 +75,7 @@
         "GOOGLE_ACCOUNT_EXISTS": "Račun s ovom adresom već postoji. Prijavite se lozinkom za MealWise, a zatim povežite Google na početnoj stranici.",
         "GOOGLE_ALREADY_SIGNED_IN": "Već ste prijavljeni. Odjavite se prije promjene računa.",
         "GOOGLE_LINK_CONFLICT": "Ovaj Google račun već je povezan s drugim korisnikom ili vaš MealWise račun već ima Google vezu.",
-        "GOOGLE_CONFIG_FAILED": "Postavke Google prijave nije moguće učitati. Provjerite je li poslužitelj dostupan.",
+        "GOOGLE_CONFIG_FAILED": "Google prijava trenutačno nije dostupna. Pokušajte ponovno.",
         "GOOGLE_SCRIPT_FAILED": "Gumb za Google prijavu nije moguće učitati. Provjerite vezu ili postavke preglednika."
     },
     "google": {
@@ -86,5 +88,37 @@
         "chooseUsername": "Odaberite korisničko ime za dovršetak izrade MealWise računa.",
         "finishRegistration": "Izradi MealWise račun",
         "restart": "Ponovno pokreni Google prijavu"
+    },
+    "design": {
+        "heroTitle": "Dobri obroci. U vašem budžetu.",
+        "heroDescription": "Planirajte obroke prema svojem ukusu, namirnicama koje već imate i iznosu koji želite potrošiti.",
+        "receiptTitle": "Vaš MealWise plan",
+        "budget": "Budžet",
+        "yourChoice": "Vi određujete iznos",
+        "preferences": "Preferencije",
+        "yourTaste": "Prema vašem ukusu",
+        "pantry": "Vaše zalihe",
+        "useWhatYouHave": "Iskoristite što imate",
+        "receiptResult": "Jelovnik, recepti i popis za kupnju.",
+        "skipToContent": "Preskoči na glavni sadržaj",
+        "connecting": "Povezivanje s MealWiseom…",
+        "connectingGoogle": "Priprema Google prijave…",
+        "retry": "Pokušaj ponovno",
+        "footer": "Planirajte obroke. Kupujte promišljeno.",
+        "loginDescription": "Dobrodošli natrag. Prijavite se na svoj MealWise račun.",
+        "registerDescription": "Izradite račun lozinkom ili nastavite putem Googlea.",
+        "homeEyebrow": "Planiranje obroka prema vama",
+        "budgetDescription": "Odredite koliko želite potrošiti na namirnice.",
+        "preferencesDescription": "Uključite namirnice i obroke koje volite.",
+        "pantryDescription": "Iskoristite namirnice koje već imate kod kuće.",
+        "accountTitle": "Vaš račun",
+        "welcomeTitle": "Malo planiranja. Više izbora.",
+        "welcomeDescription": "MealWise povezuje vaš budžet, prehrambene preferencije i namirnice kako bi vam pomogao planirati obroke i kupnju."
+    },
+    "appearance": {
+        "label": "Tema",
+        "system": "Sustav",
+        "light": "Svijetla",
+        "dark": "Tamna"
     }
 }
