@@ -30,12 +30,12 @@ cijelu bazu.
 
 Prijava putem Googlea
 
-U Google Auth Platformu izradite OAuth klijent vrste **Web application**.
+Google je jedini način prijave i registracije. U Google Auth Platformu izradite OAuth klijent vrste **Web application**.
 Za lokalni razvoj dodajte JavaScript origins `http://localhost` i
 `http://localhost:5173`. Koristi se Google Identity Services popup s JavaScript
 callbackom. Konfiguracija zahtijeva Client ID.
 
-U korijenski `.env` dodajte:
+U korijenski `.env` dodajte (obavezno, bez toga se server ne pokreće):
 
 ```dotenv
 GOOGLE_CLIENT_ID=vas-client-id.apps.googleusercontent.com
@@ -46,13 +46,12 @@ Nakon preuzimanja promjena pokrenite `npm install`.
 
 Za objavljenu aplikaciju dodajte njezin HTTPS origin u Google klijent i postavite
 isti origin u `APP_ORIGIN` na Renderu. `GOOGLE_CLIENT_ID` postavite na serveru.
-Bez Google konfiguracije postojeća prijava lozinkom ostaje dostupna.
 
-Novi Google korisnik bira korisničko ime. Postojeći račun s jednakim emailom
-povezuje se nakon prijave lozinkom: na početnoj stranici korisnik potvrđuje
-trenutačnu lozinku i odabire Google račun. Veza se sprema prema Google `sub`
-identifikatoru. Nakon povezivanja dostupni su oba načina prijave i zajednička
-MealWise sesija.
+Korisnik se prepoznaje prema Google `sub` identifikatoru. Prva i svaka sljedeća
+prijava izgledaju jednako: novi korisnik automatski dobiva nasumično korisničko
+ime (`user` i 9 znamenki), koje kasnije može promijeniti na početnoj stranici.
+Pri svakoj prijavi email se osvježava prema Googleu. Email nije jedinstven i ne
+služi za prijavu.
 
 Provjere prije PR-a:
 
@@ -64,8 +63,6 @@ npm run build
 npm run test:auth
 ```
 
-Ručna provjera uz razvojnu bazu uključuje novu Google registraciju, ponovni
-Google ulaz, odjavu, prijavu postojećom lozinkom te povezivanje Google računa
-uz potvrdu lozinke. Potrebno je provjeriti i odbijanje zauzetog korisničkog
-imena, pogrešne lozinke pri povezivanju i Google računa povezanog s drugim
-korisnikom. Jedan MealWise račun može imati jedan povezani Google račun.
+Ručna provjera uz razvojnu bazu uključuje novu Google registraciju, ponovnu
+Google prijavu, odjavu te promjenu korisničkog imena (uz odbijanje nevaljanog i
+zauzetog imena).

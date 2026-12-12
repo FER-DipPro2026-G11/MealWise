@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/useAuth";
 import ErrorMessage from "../components/ErrorMessage";
 import AvatarEditor from "../components/AvatarEditor";
-import GoogleSignIn from "../components/GoogleSignIn";
+import UsernameEditor from "../components/UsernameEditor";
 
 export default function Home() {
     const { t } = useTranslation();
@@ -18,11 +18,8 @@ export default function Home() {
 
                 {!user && !isLoading && (
                     <div className="home-actions flex flex-wrap gap-3">
-                        <Link className="button-primary" to="/register">
-                            {t("auth.registerLink")}
-                        </Link>
-                        <Link className="button-secondary" to="/login">
-                            {t("auth.loginLink")}
+                        <Link className="button-primary" to="/login">
+                            {t("auth.signInLink")}
                         </Link>
                     </div>
                 )}
@@ -52,10 +49,8 @@ export default function Home() {
 
                     <AvatarEditor />
 
-                    <p className="account-username">{user.username}</p>
+                    <UsernameEditor />
                     <p className="muted account-email">{user.email}</p>
-
-                    <GoogleSignIn link />
 
                     <div className="receipt-total">
                         <button

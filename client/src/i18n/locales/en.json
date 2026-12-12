@@ -6,33 +6,19 @@
         "label": "Language"
     },
     "home": {
-        "title": "Home",
-        "welcome": "Welcome to MealWise, your meal planning assistant.",
-        "loggedInAs": "Logged in as {{username}}.",
-        "logout": "Log out",
-        "login": "Log in",
-        "register": "Sign up"
+        "logout": "Log out"
     },
     "auth": {
+        "signInTitle": "Sign in",
+        "signInLink": "Sign in"
+    },
+    "account": {
         "username": "Username",
         "usernameHint": "{{min}}-{{max}} characters: letters (including č, ć, đ, š, ž), numbers and underscores",
-        "usernameOrEmail": "Username or email",
-        "email": "Email",
-        "password": "Password",
-        "passwordHint": "At least {{min}} characters",
-        "loginTitle": "Log in",
-        "loginButton": "Log in",
-        "googleAccountHint": "If you created your account with Google, use the Google sign-in button.",
-        "loggingIn": "Logging in...",
-        "noAccount": "Don't have an account?",
-        "registerLink": "Sign up",
-        "registerTitle": "Sign up",
-        "registerButton": "Sign up",
-        "registering": "Signing up...",
-        "haveAccount": "Already have an account?",
-        "loginLink": "Log in",
-        "showPassword": "Show",
-        "hidePassword": "Hide"
+        "changeUsername": "Change username",
+        "save": "Save",
+        "saving": "Saving...",
+        "cancel": "Cancel"
     },
     "avatar": {
         "alt": "Profile picture",
@@ -52,14 +38,8 @@
     "errors": {
         "INVALID_USERNAME": "Username must be {{min}}-{{max}} characters long and contain only letters (including č, ć, đ, š, ž), numbers and underscores.",
         "USERNAME_TAKEN": "This username is already taken.",
-        "INVALID_EMAIL": "Please enter a valid email address.",
-        "INVALID_PASSWORD_LENGTH": "Password must be between {{min}} and {{max}} characters long.",
-        "EMAIL_TAKEN": "This email is already registered.",
-        "INVALID_CREDENTIALS": "Incorrect username/email or password.",
         "NOT_AUTHENTICATED": "You are not logged in.",
-        "TOO_MANY_LOGIN_ATTEMPTS": "Too many failed login attempts. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
-        "TOO_MANY_REGISTRATIONS": "Too many sign-ups from this network. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
-        "TOO_MANY_AVATAR_UPLOADS": "Too many picture uploads. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
+        "TOO_MANY_SIGN_IN_ATTEMPTS": "Too many sign-in attempts. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
         "IMAGE_TOO_LARGE": "The image is too large. The maximum is {{maxMb}} MB.",
         "IMAGE_DIMENSIONS_TOO_LARGE": "The image resolution is too high. The maximum is {{maxMegapixels}} megapixels.",
         "INVALID_IMAGE": "This file isn't a supported image. Use JPEG, PNG, WebP, GIF or AVIF.",
@@ -68,24 +48,15 @@
         "SERVER_ERROR": "We could not complete your request. Please try again shortly.",
         "NETWORK_ERROR": "We could not connect to MealWise. Please try again.",
         "UNKNOWN": "Something went wrong.",
-        "GOOGLE_UNAVAILABLE": "Google sign-in is currently unavailable.",
         "GOOGLE_RESTART": "This sign-in attempt expired or could not be confirmed. Restart Google sign-in.",
         "GOOGLE_INVALID_TOKEN": "Google sign-in could not be verified. Please restart and try again.",
-        "GOOGLE_ACCOUNT_EXISTS": "An account with this email already exists. Log in with your MealWise password, then connect Google from the home page.",
         "GOOGLE_ALREADY_SIGNED_IN": "You are already signed in. Log out before switching accounts.",
-        "GOOGLE_LINK_CONFLICT": "This Google account is already connected to another user, or your MealWise account already has a Google connection.",
         "GOOGLE_CONFIG_FAILED": "Google sign-in is temporarily unavailable. Please try again.",
         "GOOGLE_SCRIPT_FAILED": "The Google sign-in button could not load. Check your connection or browser settings."
     },
     "google": {
         "title": "Continue with Google",
-        "linkTitle": "Connect your Google account",
-        "currentPassword": "Confirm your current MealWise password",
-        "confirmLink": "Choose Google account",
-        "linked": "Google account connected.",
         "signingIn": "Verifying your Google account...",
-        "chooseUsername": "Choose a MealWise username to complete your account.",
-        "finishRegistration": "Create MealWise account",
         "restart": "Restart Google sign-in"
     },
     "design": {
@@ -104,8 +75,7 @@
         "connectingGoogle": "Preparing Google sign-in…",
         "retry": "Try again",
         "footer": "Plan meals. Shop thoughtfully.",
-        "loginDescription": "Welcome back. Sign in to your MealWise account.",
-        "registerDescription": "Create your account with a password or continue with Google.",
+        "signInDescription": "Sign in or create your MealWise account with Google.",
         "homeEyebrow": "Meal planning, made personal",
         "budgetDescription": "Choose how much to spend on your groceries.",
         "preferencesDescription": "Keep the foods you enjoy in your plan.",

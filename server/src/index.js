@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import api_router from "./routes/api.js";
 import { initDatabase } from "./db/setup.js";
 import { sendError } from "./utils/apiError.js";
+import { googleConfig } from "./utils/google.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,6 +56,9 @@ app.use((err, req, res, next) => {
     }
     sendError(res, 500, "SERVER_ERROR", "Internal server error");
 });
+
+// Throws if Google sign-in, the only way to sign in, isn't configured.
+googleConfig();
 
 console.time("Database startup");
 await initDatabase();

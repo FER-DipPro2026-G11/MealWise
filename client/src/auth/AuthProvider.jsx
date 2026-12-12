@@ -3,16 +3,15 @@ import { AuthContext } from "./AuthContext";
 import {
     CURRENT_USER_KEY,
     fetchCurrentUser,
-    login as loginRequest,
     logout as logoutRequest,
-    register as registerRequest,
 } from "../api/auth";
 
 export default function AuthProvider({ children }) {
     const queryClient = useQueryClient();
 
     // Asks the server who is logged in (the cookie is sent automatically).
-    // Only changes through the mutations below, so it never goes stale.
+    // Only changes through logout below and GoogleSignIn, so it never goes
+    // stale.
     const {
         data: user,
         isPending,
@@ -28,11 +27,6 @@ export default function AuthProvider({ children }) {
     const setUser = (newUser) =>
         queryClient.setQueryData(CURRENT_USER_KEY, newUser);
 
-    const login = useMutation({ mutationFn: loginRequest, onSuccess: setUser });
-    const register = useMutation({
-        mutationFn: registerRequest,
-        onSuccess: setUser,
-    });
     const logout = useMutation({
         mutationFn: logoutRequest,
         onSuccess: () => {
@@ -47,8 +41,6 @@ export default function AuthProvider({ children }) {
         isLoading: isPending && isFetching,
         connectionError: error,
         retryConnection: refetch,
-        login,
-        register,
         logout,
     };
 

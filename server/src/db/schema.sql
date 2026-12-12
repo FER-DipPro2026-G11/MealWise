@@ -3,13 +3,12 @@
 
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
+    google_sub TEXT NOT NULL UNIQUE, -- Google's id for the account; how users sign in
     username TEXT NOT NULL, -- as typed; unique ignoring case (index below)
-    email TEXT NOT NULL, -- as typed; unique ignoring case (index below)
-    password_hash TEXT, -- NULL for an account created through Google
+    email TEXT NOT NULL, -- from Google, updated on every sign-in; not unique
     avatar BYTEA -- 512x512 WebP with transparency, NULL if none
 );
 CREATE UNIQUE INDEX users_username_lower_idx ON users (lower(username));
-CREATE UNIQUE INDEX users_email_lower_idx ON users (lower(email));
 
 CREATE TABLE sessions (
     token_hash TEXT PRIMARY KEY,
@@ -19,8 +18,3 @@ CREATE TABLE sessions (
 
 CREATE INDEX sessions_user_id_idx ON sessions (user_id);
 CREATE INDEX sessions_expires_at_idx ON sessions (expires_at);
-
-CREATE TABLE google_identities (
-    google_sub TEXT PRIMARY KEY,
-    user_id INTEGER NOT NULL UNIQUE REFERENCES users (id) ON DELETE CASCADE
-);

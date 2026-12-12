@@ -49,7 +49,7 @@ html {
 body {
     margin: 0;
     color: var(--ink);
-    font-family: var(--font-sans);
+    font-family: var(--font-sans), sans-serif;
     font-size: 16px;
     line-height: 1.6;
 }
@@ -100,7 +100,7 @@ h1,
 h2,
 h3,
 .wordmark {
-    font-family: "Space Grotesk", var(--font-sans);
+    font-family: "Space Grotesk", var(--font-sans), sans-serif;
     font-weight: 600;
     line-height: 1.12;
 }
@@ -120,13 +120,11 @@ p {
 }
 
 small,
-.muted,
-.form-hint {
+.muted {
     color: var(--muted);
 }
 
-small,
-.form-hint {
+small {
     font-size: 0.8rem;
     line-height: 1.65;
 }
@@ -286,28 +284,6 @@ input:disabled {
     opacity: 0.65;
 }
 
-.password-field {
-    position: relative;
-}
-
-.password-field input {
-    padding-right: 5.5rem;
-}
-
-.password-toggle {
-    position: absolute;
-    right: 0.3rem;
-    top: 0.3rem;
-    min-height: 38px;
-    min-width: 44px;
-    padding: 0.4rem;
-    border: none;
-    background: transparent;
-    color: var(--leaf);
-    font-size: 0.75rem;
-    font-weight: 700;
-}
-
 form > small {
     margin-top: -0.6rem;
     font-weight: 400;
@@ -315,7 +291,7 @@ form > small {
 
 .button-primary,
 .button-secondary,
-button:not(.password-toggle) {
+button {
     min-height: 44px;
     border-radius: 7px;
     padding: 0.65rem 1rem;
@@ -343,41 +319,20 @@ button.button-primary {
 }
 
 .button-secondary:hover,
-button:not(.button-primary):not(.password-toggle):hover {
+button:not(.button-primary):hover {
     background: var(--surface-dim);
 }
 
-.form-hint {
-    margin: 1rem 0 0;
-}
-
-.auth-switch {
-    margin: 1.5rem 0 0;
-    padding-top: 1.25rem;
-    border-top: 1px dashed var(--line);
-    font-size: 0.875rem;
-}
-
-.auth-switch a {
-    font-weight: 600;
-}
-
 .google-auth {
-    margin-top: 1.75rem;
-    padding-top: 1.25rem;
-    border-top: 1px dashed var(--line);
+    margin-top: 1.25rem;
 }
 
 .google-auth > h2 {
-    font-family: var(--font-sans);
+    font-family: var(--font-sans), sans-serif;
     font-size: 0.875rem;
     margin: 0 0 1rem;
     letter-spacing: 0;
     font-weight: 600;
-}
-
-.google-auth > form {
-    margin-bottom: 1rem;
 }
 
 .notice {
@@ -540,11 +495,24 @@ button:not(.button-primary):not(.password-toggle):hover {
 }
 
 .account-username {
-    font-family: "Space Grotesk", var(--font-sans);
+    font-family: "Space Grotesk", var(--font-sans), sans-serif;
     font-size: 1.75rem;
     font-weight: 600;
     margin-bottom: 0.25rem;
     overflow-wrap: anywhere;
+}
+
+.username-editor {
+    margin-bottom: 0.75rem;
+}
+
+.username-editor > button,
+.username-editor-actions button {
+    font-size: 0.75rem !important;
+}
+
+.username-editor-actions {
+    margin: 0;
 }
 
 .account-email {

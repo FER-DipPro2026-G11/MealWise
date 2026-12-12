@@ -1,150 +1,136 @@
 import express from "express";
-import createGoogleRouter from "./google.js";
 import { SESSION_COOKIE, sessionCookieOptions } from "../middleware/auth.js";
-import { createUser, findUserByLogin } from "../repositories/userRepository.js";
+import { signInRateLimit } from "../middleware/rateLimit.js";
+import {
+    createGoogleUser,
+    findGoogleUser,
+} from "../repositories/userRepository.js";
 import {
     createSession,
     deleteExpiredSessions,
     deleteSession,
 } from "../repositories/sessionRepository.js";
-import { hashPassword, verifyPassword } from "../utils/password.js";
+import { randomUsername } from "../utils/credentials.js";
 import {
-    PASSWORD_MAX_LENGTH,
-    PASSWORD_MIN_LENGTH,
-    USERNAME_MAX_LENGTH,
-    USERNAME_MIN_LENGTH,
-    cleanText,
-    isValidEmail,
-    isValidPassword,
-    isValidUsername,
-} from "../utils/credentials.js";
+    googleConfig,
+    GOOGLE_NONCE_COOKIE,
+    GOOGLE_NONCE_LIFETIME_MS,
+    googleNonceCookieOptions,
+    newGoogleNonce,
+    sameNonce,
+    validGoogleNonce,
+    verifyGoogleCredential,
+} from "../utils/google.js";
 import { sendError } from "../utils/apiError.js";
 import { toPublicUser } from "../utils/user.js";
-import {
-    loginAccountRateLimit,
-    loginIpRateLimit,
-    registerRateLimit,
-} from "../middleware/rateLimit.js";
+
+// Signing in and signing up both go through Google: the browser gets an ID
+// token from Google's button and sends it here. Both work the same way: a
+// Google account seen for the first time gets a new user.
 
 const router = express.Router();
 
-const DUMMY_PASSWORD_HASH = await hashPassword("timing-equalizer");
+router.use("/google", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
 
-function readPassword(body) {
-    return typeof body?.password === "string" ? body.password : "";
-}
+// Starts a sign-in: the client ID for Google's button, and a one-time nonce
+// that Google puts into the ID token, so a token can't be replayed. The
+// same nonce goes into a cookie to compare against.
+router.get("/google/config", (req, res) => {
+    const { clientId } = googleConfig();
+    const nonce = newGoogleNonce();
+    res.cookie(GOOGLE_NONCE_COOKIE, nonce, {
+        ...googleNonceCookieOptions(req),
+        maxAge: GOOGLE_NONCE_LIFETIME_MS,
+    });
+    res.json({ clientId, nonce });
+});
 
-// Looks up the account being logged into (by username or email) once,
-// before the per-account rate limits, which need to know whose account it
-// is. The login handler then uses req.loginUser too.
-async function findLoginUser(req, res, next) {
-    const login = cleanText(req.body?.login);
-    req.loginUser = login ? await findUserByLogin(login) : null;
+// Puts the verified Google account ({ sub, email }) into req.googleIdentity.
+async function readGoogleIdentity(req, res, next) {
+    const { clientId, origin } = googleConfig();
+    const nonce = req.cookies[GOOGLE_NONCE_COOKIE];
+    if (
+        req.get("origin") !== origin ||
+        !req.is("application/json") ||
+        !validGoogleNonce(nonce) ||
+        !sameNonce(nonce, req.body?.nonce)
+    ) {
+        return sendError(res, 403, "GOOGLE_RESTART", "Restart Google sign-in");
+    }
+    const credential = req.body?.credential;
+    if (typeof credential !== "string" || credential.length > 16000) {
+        return sendError(
+            res,
+            401,
+            "GOOGLE_INVALID_TOKEN",
+            "Invalid Google credential",
+        );
+    }
+    try {
+        req.googleIdentity = await verifyGoogleCredential(
+            credential,
+            clientId,
+            nonce,
+        );
+    } catch {
+        return sendError(
+            res,
+            401,
+            "GOOGLE_INVALID_TOKEN",
+            "Google credential could not be verified",
+        );
+    }
     next();
 }
 
-async function startSession(req, res, userId) {
-    const { token, expiresAt } = await createSession(userId);
-    res.cookie(SESSION_COOKIE, token, {
-        ...sessionCookieOptions(req),
-        expires: expiresAt,
-    });
+// A new user gets a random username, which they can change later. One
+// that's taken is very unlikely, but then another one is tried. Returns
+// null if another request created a user for this Google account first.
+async function createUserWithRandomUsername(identity) {
+    for (let attempt = 1; ; attempt += 1) {
+        try {
+            return await createGoogleUser({
+                ...identity,
+                username: randomUsername(),
+            });
+        } catch (err) {
+            if (err.code !== "23505" || attempt >= 5) throw err;
+        }
+    }
 }
 
-router.use(
-    "/google",
-    createGoogleRouter({
-        startSession,
-        dummyPasswordHash: DUMMY_PASSWORD_HASH,
-    }),
-);
-
-// Body: { username, email, password }
-router.post("/register", registerRateLimit, async (req, res) => {
-    const username = cleanText(req.body?.username);
-    const email = cleanText(req.body?.email);
-    const password = readPassword(req.body);
-
-    if (!isValidUsername(username)) {
-        return sendError(
-            res,
-            400,
-            "INVALID_USERNAME",
-            `Username must be ${USERNAME_MIN_LENGTH}-${USERNAME_MAX_LENGTH} characters: English or Croatian letters, numbers and underscores`,
-            { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH },
-        );
-    }
-    if (!isValidEmail(email)) {
-        return sendError(res, 400, "INVALID_EMAIL", "Invalid email address");
-    }
-    if (!isValidPassword(password)) {
-        return sendError(
-            res,
-            400,
-            "INVALID_PASSWORD_LENGTH",
-            `Password must be ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} characters long`,
-            { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH },
-        );
-    }
-
-    let user;
-    try {
-        user = await createUser({
-            username,
-            email,
-            passwordHash: await hashPassword(password),
-        });
-    } catch (err) {
-        // Unique index violated: tell the user which value is taken.
-        if (err.code === "23505" && err.constraint?.includes("username")) {
-            return sendError(
-                res,
-                409,
-                "USERNAME_TAKEN",
-                "Username is already taken",
-            );
-        }
-        if (err.code === "23505") {
-            return sendError(
-                res,
-                409,
-                "EMAIL_TAKEN",
-                "Email is already registered",
-            );
-        }
-        throw err;
-    }
-
-    await startSession(req, res, user.id);
-    res.status(201).json({ user: toPublicUser(user) });
-});
-
-// Body: { login, password }, where login is the username or the email.
+// Body: { credential, nonce }. Signs in the user of this Google account,
+// creating it first if there is none. Responds with { user }.
 router.post(
-    "/login",
-    loginIpRateLimit,
-    findLoginUser,
-    loginAccountRateLimit,
+    "/google",
+    signInRateLimit,
+    readGoogleIdentity,
     async (req, res) => {
-        const user = req.loginUser;
-        const password = readPassword(req.body);
-        const passwordMatches = await verifyPassword(
-            password,
-            user?.passwordHash ?? DUMMY_PASSWORD_HASH,
-        );
-
-        if (!user?.passwordHash || !passwordMatches) {
+        if (req.user) {
             return sendError(
                 res,
-                401,
-                "INVALID_CREDENTIALS",
-                "Invalid username/email or password",
+                409,
+                "GOOGLE_ALREADY_SIGNED_IN",
+                "Already signed in",
             );
         }
+
+        const identity = req.googleIdentity;
+        const user =
+            (await findGoogleUser(identity)) ??
+            (await createUserWithRandomUsername(identity)) ??
+            (await findGoogleUser(identity));
 
         await deleteExpiredSessions();
-
-        await startSession(req, res, user.id);
+        const { token, expiresAt } = await createSession(user.id);
+        res.cookie(SESSION_COOKIE, token, {
+            ...sessionCookieOptions(req),
+            expires: expiresAt,
+        });
+        res.clearCookie(GOOGLE_NONCE_COOKIE, googleNonceCookieOptions(req));
         res.json({ user: toPublicUser(user) });
     },
 );

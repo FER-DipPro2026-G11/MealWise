@@ -1,6 +1,16 @@
 import express from "express";
 import { requireAuth } from "../middleware/auth.js";
-import { findAvatar, setAvatar } from "../repositories/userRepository.js";
+import {
+    findAvatar,
+    setAvatar,
+    setUsername,
+} from "../repositories/userRepository.js";
+import {
+    USERNAME_MAX_LENGTH,
+    USERNAME_MIN_LENGTH,
+    cleanText,
+    isValidUsername,
+} from "../utils/credentials.js";
 import {
     ImageError,
     MAX_UPLOAD_BYTES,
@@ -15,6 +25,36 @@ const router = express.Router();
 // The logged-in user ("me" stands for their id).
 router.get("/me", requireAuth, (req, res) => {
     res.json({ user: toPublicUser(req.user) });
+});
+
+// Body: { username }. Responds with the updated user.
+router.patch("/me", requireAuth, async (req, res) => {
+    const username = cleanText(req.body?.username);
+    if (!isValidUsername(username)) {
+        return sendError(
+            res,
+            400,
+            "INVALID_USERNAME",
+            `Username must be ${USERNAME_MIN_LENGTH}-${USERNAME_MAX_LENGTH} characters: English or Croatian letters, numbers and underscores`,
+            { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH },
+        );
+    }
+
+    let user;
+    try {
+        user = await setUsername(req.user.id, username);
+    } catch (err) {
+        if (err.code === "23505") {
+            return sendError(
+                res,
+                409,
+                "USERNAME_TAKEN",
+                "Username is already taken",
+            );
+        }
+        throw err;
+    }
+    res.json({ user: toPublicUser(user) });
 });
 
 // The request body is the image file itself (not JSON or a form), with any

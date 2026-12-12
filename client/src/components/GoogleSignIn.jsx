@@ -2,34 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { CURRENT_USER_KEY } from "../api/auth";
-import { fetchGoogleConfig, linkGoogle, signInGoogle } from "../api/google";
+import { fetchGoogleConfig, signInGoogle } from "../api/google";
 import { loadGoogleIdentity } from "../auth/googleIdentity";
 import ErrorMessage from "./ErrorMessage";
 
-export default function GoogleSignIn({ link = false }) {
+// Google's sign-in button. Works the same whether or not the Google account
+// has been used here before: the server creates new users itself.
+export default function GoogleSignIn() {
     const { t, i18n } = useTranslation();
     const queryClient = useQueryClient();
     const buttonRef = useRef(null);
-    const passwordRef = useRef(null);
     const [config, setConfig] = useState(null);
     const [localError, setLocalError] = useState(null);
     const [attempt, setAttempt] = useState(0);
-    const [ready, setReady] = useState(!link);
-    const [credential, setCredential] = useState(null);
-    const [needsUsername, setNeedsUsername] = useState(false);
-    const [linked, setLinked] = useState(false);
     const { mutate, reset, isPending, error } = useMutation({
-        mutationFn: link ? linkGoogle : signInGoogle,
-        onSuccess(result) {
-            if (result.user) {
-                setCredential(null);
-                queryClient.setQueryData(CURRENT_USER_KEY, result.user);
-            }
-            if (result.needsUsername) setNeedsUsername(true);
-            if (result.linked) {
-                setLinked(true);
-                if (passwordRef.current) passwordRef.current.value = "";
-            }
+        mutationFn: signInGoogle,
+        onSuccess({ user }) {
+            queryClient.setQueryData(CURRENT_USER_KEY, user);
         },
     });
 
@@ -50,7 +39,7 @@ export default function GoogleSignIn({ link = false }) {
 
     const locale = i18n.resolvedLanguage;
     useEffect(() => {
-        if (!config?.clientId || !ready || linked) return;
+        if (!config) return;
         let cancelled = false;
         const container = buttonRef.current;
         let resizeObserver;
@@ -65,13 +54,9 @@ export default function GoogleSignIn({ link = false }) {
                     callback(response) {
                         if (cancelled) return;
                         setLocalError(null);
-                        setCredential(response.credential);
                         mutate({
                             credential: response.credential,
                             nonce: config.nonce,
-                            ...(link
-                                ? { password: passwordRef.current.value }
-                                : {}),
                         });
                     },
                 });
@@ -103,96 +88,32 @@ export default function GoogleSignIn({ link = false }) {
             resizeObserver?.disconnect();
             container?.replaceChildren();
         };
-    }, [config, ready, linked, mutate, link, locale]);
+    }, [config, mutate, locale]);
 
     function restart() {
         reset();
-        setCredential(null);
-        setNeedsUsername(false);
         setConfig(null);
         setLocalError(null);
-        setReady(!link);
         setAttempt((value) => value + 1);
     }
 
-    function completeRegistration(event) {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        mutate({
-            credential,
-            nonce: config.nonce,
-            username: form.get("username"),
-        });
-    }
-
-    if (config?.enabled === false) return null;
-    if (linked || config?.linked) return <p>{t("google.linked")}</p>;
-
     return (
-        <section
-            className="google-auth"
-            aria-label={t(link ? "google.linkTitle" : "google.title")}
-        >
-            <h2>{t(link ? "google.linkTitle" : "google.title")}</h2>
-            {link && (
-                <form
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        setReady(true);
-                    }}
-                >
-                    <label>
-                        {t("google.currentPassword")}
-                        <input
-                            ref={passwordRef}
-                            type="password"
-                            autoComplete="current-password"
-                            required
-                            disabled={ready}
-                        />
-                    </label>
-                    <button type="submit" disabled={ready || !config}>
-                        {t("google.confirmLink")}
-                    </button>
-                </form>
-            )}
+        <section className="google-auth" aria-label={t("google.title")}>
+            <h2>{t("google.title")}</h2>
             {!config && !localError && (
                 <p className="notice notice-loading" role="status">
                     {t("design.connectingGoogle")}
                 </p>
             )}
-            <div
-                ref={buttonRef}
-                hidden={!ready || needsUsername || isPending}
-            />
+            <div ref={buttonRef} hidden={isPending} />
             {isPending && <p role="status">{t("google.signingIn")}</p>}
-            {needsUsername && (
-                <form onSubmit={completeRegistration}>
-                    <p>{t("google.chooseUsername")}</p>
-                    <label>
-                        {t("auth.username")}
-                        <input
-                            name="username"
-                            type="text"
-                            minLength={3}
-                            maxLength={30}
-                            pattern="[A-Za-z0-9_ČĆĐŠŽčćđšž]+"
-                            autoComplete="username"
-                            required
-                        />
-                    </label>
-                    <button type="submit" disabled={isPending}>
-                        {t("google.finishRegistration")}
-                    </button>
-                </form>
-            )}
             <ErrorMessage error={error} />
             {localError && (
                 <p className="notice notice-error" role="alert">
                     {t(`errors.${localError}`)}
                 </p>
             )}
-            {(localError || error || needsUsername) && (
+            {(localError || error) && (
                 <button type="button" onClick={restart} disabled={isPending}>
                     {t("google.restart")}
                 </button>

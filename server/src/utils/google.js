@@ -5,10 +5,17 @@ const client = new OAuth2Client();
 export const GOOGLE_NONCE_COOKIE = "google_auth_nonce";
 export const GOOGLE_NONCE_LIFETIME_MS = 10 * 60 * 1000;
 
+// Google is the only way to sign in, so both are required: index.js calls
+// this on start, and the server doesn't start without them.
 export function googleConfig() {
     const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
     const origin = process.env.APP_ORIGIN?.trim();
-    if (!clientId || !origin) return null;
+    if (!clientId || !origin) {
+        throw new Error("GOOGLE_CLIENT_ID and APP_ORIGIN must be set");
+    }
+    if (!URL.canParse(origin)) {
+        throw new Error(`APP_ORIGIN must be a URL, got "${origin}"`);
+    }
     return { clientId, origin: new URL(origin).origin };
 }
 

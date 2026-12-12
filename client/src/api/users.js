@@ -27,3 +27,12 @@ export async function deleteAvatar() {
     const { user } = await api("/users/me/avatar", { method: "DELETE" });
     return user;
 }
+
+// Returns the updated user. Errors: INVALID_USERNAME, USERNAME_TAKEN.
+export async function updateUsername(username) {
+    const { user } = await api("/users/me", {
+        method: "PATCH",
+        body: { username },
+    });
+    return user;
+}
