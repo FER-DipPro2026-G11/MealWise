@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 
-// Rules for usernames. Keep the numbers in sync with
-// client/src/components/UsernameEditor.jsx.
+// Rules for usernames. Keep them (and cleanText) in sync with
+// client/src/components/UsernameEditor.jsx, which checks them before sending.
 
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 30;

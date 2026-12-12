@@ -1,24 +1,62 @@
 {
     "common": {
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "tryAgain": "Try again",
+        "save": "Save",
+        "saving": "Saving...",
+        "cancel": "Cancel"
+    },
+    "app": {
+        "skipToContent": "Skip to main content",
+        "connecting": "Connecting to MealWise...",
+        "footer": "Plan meals. Shop thoughtfully."
     },
     "language": {
         "label": "Language"
     },
-    "home": {
-        "logout": "Log out"
+    "theme": {
+        "label": "Theme",
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
     },
-    "auth": {
-        "signInTitle": "Sign in",
-        "signInLink": "Sign in"
+    "intro": {
+        "eyebrow": "Meal planning, made personal",
+        "title": "Good food. A budget that works.",
+        "description": "Plan meals around what you enjoy, what you already have and what you want to spend.",
+        "budget": "Budget",
+        "budgetNote": "You set the limit",
+        "budgetDescription": "Choose how much to spend on your groceries.",
+        "preferences": "Preferences",
+        "preferencesNote": "Made for your taste",
+        "preferencesDescription": "Keep the foods you enjoy in your plan.",
+        "pantry": "Your pantry",
+        "pantryNote": "Start with what you have",
+        "pantryDescription": "Make use of ingredients already at home.",
+        "planTitle": "Your MealWise plan",
+        "planResult": "Meals, recipes and a shopping list."
+    },
+    "home": {
+        "signIn": "Sign in",
+        "welcomeTitle": "A little planning. More choice.",
+        "welcomeDescription": "MealWise brings your budget, food preferences and ingredients together to help you plan your meals and shopping."
+    },
+    "login": {
+        "title": "Sign in",
+        "description": "Sign in or create your MealWise account with Google."
+    },
+    "google": {
+        "title": "Continue with Google",
+        "preparing": "Preparing Google sign-in...",
+        "verifying": "Verifying your Google account...",
+        "restart": "Restart Google sign-in"
     },
     "account": {
+        "title": "Your account",
         "username": "Username",
         "usernameHint": "{{min}}-{{max}} characters: letters (including č, ć, đ, š, ž), numbers and underscores",
         "changeUsername": "Change username",
-        "save": "Save",
-        "saving": "Saving...",
-        "cancel": "Cancel"
+        "logout": "Log out"
     },
     "avatar": {
         "alt": "Profile picture",
@@ -53,41 +91,5 @@
         "GOOGLE_ALREADY_SIGNED_IN": "You are already signed in. Log out before switching accounts.",
         "GOOGLE_CONFIG_FAILED": "Google sign-in is temporarily unavailable. Please try again.",
         "GOOGLE_SCRIPT_FAILED": "The Google sign-in button could not load. Check your connection or browser settings."
-    },
-    "google": {
-        "title": "Continue with Google",
-        "signingIn": "Verifying your Google account...",
-        "restart": "Restart Google sign-in"
-    },
-    "design": {
-        "heroTitle": "Good food. A budget that works.",
-        "heroDescription": "Plan meals around what you enjoy, what you already have and what you want to spend.",
-        "receiptTitle": "Your MealWise plan",
-        "budget": "Budget",
-        "yourChoice": "You set the limit",
-        "preferences": "Preferences",
-        "yourTaste": "Made for your taste",
-        "pantry": "Your pantry",
-        "useWhatYouHave": "Start with what you have",
-        "receiptResult": "Meals, recipes and a shopping list.",
-        "skipToContent": "Skip to main content",
-        "connecting": "Connecting to MealWise…",
-        "connectingGoogle": "Preparing Google sign-in…",
-        "retry": "Try again",
-        "footer": "Plan meals. Shop thoughtfully.",
-        "signInDescription": "Sign in or create your MealWise account with Google.",
-        "homeEyebrow": "Meal planning, made personal",
-        "budgetDescription": "Choose how much to spend on your groceries.",
-        "preferencesDescription": "Keep the foods you enjoy in your plan.",
-        "pantryDescription": "Make use of ingredients already at home.",
-        "accountTitle": "Your account",
-        "welcomeTitle": "A little planning. More choice.",
-        "welcomeDescription": "MealWise brings your budget, food preferences and ingredients together to help you plan your meals and shopping."
-    },
-    "appearance": {
-        "label": "Theme",
-        "system": "System",
-        "light": "Light",
-        "dark": "Dark"
     }
 }

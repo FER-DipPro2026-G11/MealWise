@@ -56,10 +56,12 @@ služi za prijavu.
 Testovi
 
 `npm test` pokreće sve testove (server i klijent). Serverski testovi su u
-`server/test/*.test.js` (Node test runner), a klijentski idu uz komponente kao
-`*.test.jsx` (Vitest). Serverski testovi koriste pravi Postgres u memoriji
-(PGlite) i lažni Google, pa ne trebaju `.env`, mrežu ni razvojnu bazu.
-Zajednička priprema je u `server/test/helpers.js`.
+`server/test/*.test.js` (Node test runner), a klijentski uz kod koji testiraju,
+npr. `client/src/components/UsernameEditor.test.jsx` (Vitest). Serverski testovi
+koriste pravi Postgres u memoriji (PGlite) i lažni Google, pa ne trebaju
+`.env`, mrežu ni razvojnu bazu. Klijentski se izvršavaju u Nodeu sa simuliranom
+stranicom (jsdom) i lažnim serverom (MSW), bez preglednika. Zajednička priprema
+je u `server/test/helpers.js` i `client/src/test/`.
 
 Provjere prije PR-a:
 

@@ -37,15 +37,15 @@ export default function ThemeSwitcher() {
 
     return (
         <label className="compact-control">
-            <span>{t("appearance.label")}</span>
+            <span>{t("theme.label")}</span>
             <select
-                aria-label={t("appearance.label")}
+                aria-label={t("theme.label")}
                 value={theme}
                 onChange={(event) => setTheme(event.target.value)}
             >
-                <option value="system">{t("appearance.system")}</option>
-                <option value="light">{t("appearance.light")}</option>
-                <option value="dark">{t("appearance.dark")}</option>
+                <option value="system">{t("theme.system")}</option>
+                <option value="light">{t("theme.light")}</option>
+                <option value="dark">{t("theme.dark")}</option>
             </select>
         </label>
     );

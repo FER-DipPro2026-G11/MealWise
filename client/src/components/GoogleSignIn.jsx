@@ -102,11 +102,11 @@ export default function GoogleSignIn() {
             <h2>{t("google.title")}</h2>
             {!config && !localError && (
                 <p className="notice notice-loading" role="status">
-                    {t("design.connectingGoogle")}
+                    {t("google.preparing")}
                 </p>
             )}
             <div ref={buttonRef} hidden={isPending} />
-            {isPending && <p role="status">{t("google.signingIn")}</p>}
+            {isPending && <p role="status">{t("google.verifying")}</p>}
             <ErrorMessage error={error} />
             {localError && (
                 <p className="notice notice-error" role="alert">

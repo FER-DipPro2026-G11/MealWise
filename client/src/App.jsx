@@ -18,7 +18,7 @@ export default function App() {
     return (
         <>
             <a className="skip-link" href="#main-content">
-                {t("design.skipToContent")}
+                {t("app.skipToContent")}
             </a>
 
             <header className="site-header">
@@ -34,7 +34,7 @@ export default function App() {
             <main id="main-content" className="site-main" tabIndex={-1}>
                 {isLoading && (
                     <p className="notice notice-loading" role="status">
-                        {t("design.connecting")}
+                        {t("app.connecting")}
                     </p>
                 )}
 
@@ -46,7 +46,7 @@ export default function App() {
                             className="button-secondary"
                             onClick={() => retryConnection()}
                         >
-                            {t("design.retry")}
+                            {t("common.tryAgain")}
                         </button>
                     </div>
                 )}
@@ -65,7 +65,7 @@ export default function App() {
             </main>
 
             <footer className="site-footer">
-                MealWise <span aria-hidden="true">/</span> {t("design.footer")}
+                MealWise <span aria-hidden="true">/</span> {t("app.footer")}
             </footer>
         </>
     );

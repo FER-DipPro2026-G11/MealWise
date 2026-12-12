@@ -18,8 +18,8 @@ export default function Login() {
 
     return (
         <AuthLayout
-            title={t("auth.signInTitle")}
-            description={t("design.signInDescription")}
+            title={t("login.title")}
+            description={t("login.description")}
         >
             <GoogleSignIn />
         </AuthLayout>
