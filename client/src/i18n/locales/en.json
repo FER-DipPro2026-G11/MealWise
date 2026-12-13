@@ -65,6 +65,56 @@
         "uploading": "Uploading...",
         "remove": "Remove picture"
     },
+    "nav": {
+        "label": "Main",
+        "prices": "Prices",
+        "map": "Store map"
+    },
+    "prices": {
+        "title": "Prices",
+        "description": "Prices in the stores of the imported chains, from cijene.dev. The import updates them daily.",
+        "imported": "Imported chains",
+        "nothingImported": "Nothing has been imported yet.",
+        "chain": "Chain",
+        "pricesFor": "Prices for",
+        "stores": "Stores",
+        "products": "Products",
+        "prices": "Prices",
+        "search": "Search",
+        "searchPlaceholder": "Name, brand or barcode",
+        "allChains": "All chains",
+        "category": "Category",
+        "allProducts": "All products",
+        "knownFood": "Food or drink",
+        "unknownFood": "Not classified",
+        "minPrice": "Lowest price from (€)",
+        "maxPrice": "Lowest price up to (€)",
+        "sort": "Sort by",
+        "sortName": "Name",
+        "sortPrice": "Cheapest first",
+        "sortPriceDesc": "Most expensive first",
+        "sortStores": "Sold in most stores first",
+        "submit": "Search",
+        "results": "Products found: {{total}} · page {{page}} of {{pages}}",
+        "noResults": "No products match these filters.",
+        "product": "Product",
+        "brand": "Brand",
+        "quantity": "Quantity",
+        "barcode": "Barcode",
+        "lowest": "Lowest price",
+        "highest": "Highest price",
+        "byChain": "By chain (stores)",
+        "previous": "Previous page",
+        "next": "Next page"
+    },
+    "map": {
+        "title": "Store map",
+        "description": "Every geocoded store address. The import geocodes about one new address a second, so during the first import new points keep appearing; this page refreshes every minute.",
+        "progress": "Addresses: {{total}} · looked up: {{lookedUp}} · on the map: {{withPoint}} · still waiting: {{waiting}}",
+        "withStores": "Address with imported stores",
+        "withoutStores": "No imported stores (outside the regions, or the chain isn\u0027t imported yet)",
+        "noStores": "No imported stores here."
+    },
     "notFound": {
         "title": "Page not found",
         "backHome": "Back to home"
@@ -80,7 +130,7 @@
         "TOO_MANY_SIGN_IN_ATTEMPTS": "Too many sign-in attempts. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
         "IMAGE_TOO_LARGE": "The image is too large. The maximum is {{maxMb}} MB.",
         "IMAGE_DIMENSIONS_TOO_LARGE": "The image resolution is too high. The maximum is {{maxMegapixels}} megapixels.",
-        "INVALID_IMAGE": "This file isn't a supported image. Use JPEG, PNG, WebP, GIF or AVIF.",
+        "INVALID_IMAGE": "This file isn\u0027t a supported image. Use JPEG, PNG, WebP, GIF or AVIF.",
         "NOT_FOUND": "The requested resource was not found.",
         "INVALID_REQUEST": "Invalid request.",
         "SERVER_ERROR": "We could not complete your request. Please try again shortly.",
@@ -90,7 +140,8 @@
         "GOOGLE_INVALID_TOKEN": "Google sign-in could not be verified. Please restart and try again.",
         "GOOGLE_ALREADY_SIGNED_IN": "You are already signed in. Log out before switching accounts.",
         "GOOGLE_CONFIG_FAILED": "Google sign-in is temporarily unavailable. Please try again.",
-        "GOOGLE_SCRIPT_FAILED": "The Google sign-in button could not load. Check your connection or browser settings."
+        "GOOGLE_SCRIPT_FAILED": "The Google sign-in button could not load. Check your connection or browser settings.",
+        "TOO_MANY_REQUESTS": "Too many requests. Try again in $t(time.minutes, {\"count\": {{minutes}} })."
     },
     "planner": {
         "open": "Plan my meals",

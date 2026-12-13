@@ -41,7 +41,17 @@ test("an empty database is set up from schema.sql when the server starts", async
     await query("DROP SCHEMA public CASCADE; CREATE SCHEMA public");
     const log = mock.method(console, "log", () => {});
     await initDatabase();
-    assert.deepEqual(await tables(), ["schema_info", "sessions", "users"]);
+    assert.deepEqual(await tables(), [
+        "price_chain_imports",
+        "prices",
+        "product_chain_prices",
+        "products",
+        "schema_info",
+        "sessions",
+        "store_locations",
+        "stores",
+        "users",
+    ]);
     assert.match(log.mock.calls[0].arguments[0], /Empty database/);
 });
 
@@ -101,6 +111,7 @@ test("restoring a dump brings back exactly what was dumped", async () => {
     assert.deepEqual(rowCounts, [
         ["schema_info", 1],
         ["sessions", 2],
+        ["store_locations", 0],
         ["users", 2],
     ]);
     assert.deepEqual(warnings, []);
@@ -196,6 +207,44 @@ test("a dump also restores what schema.sql doesn't use yet", async () => {
     await query("DELETE FROM users WHERE id = $1", [user.id]);
     const [burek] = await query("SELECT user_id FROM meals WHERE id = 1");
     assert.equal(burek.user_id, null);
+});
+
+test("a dump leaves out the rows the price import refills, but keeps geocoded addresses", async () => {
+    await query(`
+        INSERT INTO store_locations (address_key, address, city, zipcode,
+                                     latitude, longitude, county, geocoded_at)
+        VALUES ('ilica 1|zagreb', 'Ilica 1', 'Zagreb', '10000',
+                45.8128, 15.9759, 'HR-21', '2026-12-13 15:00:00+01');
+        INSERT INTO stores (chain, code, location_id) VALUES ('konzum', '0001', 1);
+        INSERT INTO products (barcode, name, category_known, search_text)
+        VALUES ('03850104216770', 'Prašak za pecivo', true, 'prasak za pecivo');
+        INSERT INTO prices (product_id, store_id, price_cents) VALUES (1, 1, 39);
+        INSERT INTO price_chain_imports (chain, archive_date, archive_updated, regions)
+        VALUES ('konzum', '2026-12-13', '2026-12-13 11:18:40+01', '{HR-21}');
+    `);
+    const locations = await query("SELECT * FROM store_locations");
+
+    const { sql, rowCounts, skippedTables } = await dump();
+    assert.deepEqual(skippedTables, [
+        "price_chain_imports",
+        "prices",
+        "product_chain_prices",
+        "products",
+        "stores",
+    ]);
+    assert.ok(!rowCounts.some(([table]) => skippedTables.includes(table)));
+    await restoreDatabase(sql);
+
+    assert.deepEqual(await query("SELECT * FROM store_locations"), locations);
+    for (const table of skippedTables) {
+        assert.deepEqual(await query(`SELECT * FROM ${table}`), [], table);
+    }
+    // The tables are all there, and the next import can fill them.
+    const [store] = await query(
+        "INSERT INTO stores (chain, code, location_id) VALUES ('spar', '1', 1) RETURNING id",
+    );
+    assert.equal(store.id, 2); // ids continue, as for other tables
+    await initDatabase();
 });
 
 test("a dump that fails halfway leaves the database as it was", async () => {

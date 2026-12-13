@@ -65,6 +65,56 @@
         "uploading": "Prijenos...",
         "remove": "Ukloni sliku"
     },
+    "nav": {
+        "label": "Glavna navigacija",
+        "prices": "Cijene",
+        "map": "Karta trgovina"
+    },
+    "prices": {
+        "title": "Cijene",
+        "description": "Cijene u poslovnicama uvezenih trgovačkih lanaca, s cijene.dev. Uvoz ih osvježava svaki dan.",
+        "imported": "Uvezeni lanci",
+        "nothingImported": "Još ništa nije uvezeno.",
+        "chain": "Lanac",
+        "pricesFor": "Cijene za dan",
+        "stores": "Poslovnice",
+        "products": "Proizvodi",
+        "prices": "Cijene",
+        "search": "Pretraživanje",
+        "searchPlaceholder": "Naziv, marka ili barkod",
+        "allChains": "Svi lanci",
+        "category": "Kategorija",
+        "allProducts": "Svi proizvodi",
+        "knownFood": "Hrana ili piće",
+        "unknownFood": "Nerazvrstano",
+        "minPrice": "Najniža cijena od (€)",
+        "maxPrice": "Najniža cijena do (€)",
+        "sort": "Poredak",
+        "sortName": "Po nazivu",
+        "sortPrice": "Najjeftinije prvo",
+        "sortPriceDesc": "Najskuplje prvo",
+        "sortStores": "Prvo oni iz najviše poslovnica",
+        "submit": "Traži",
+        "results": "Pronađeno proizvoda: {{total}} · stranica {{page}} od {{pages}}",
+        "noResults": "Nijedan proizvod ne odgovara ovim filtrima.",
+        "product": "Proizvod",
+        "brand": "Marka",
+        "quantity": "Količina",
+        "barcode": "Barkod",
+        "lowest": "Najniža cijena",
+        "highest": "Najviša cijena",
+        "byChain": "Po lancima (poslovnice)",
+        "previous": "Prethodna stranica",
+        "next": "Sljedeća stranica"
+    },
+    "map": {
+        "title": "Karta trgovina",
+        "description": "Sve geokodirane adrese poslovnica. Uvoz geokodira otprilike jednu novu adresu u sekundi, pa tijekom prvog uvoza stalno pristižu nove točke; stranica se osvježava svake minute.",
+        "progress": "Adrese: {{total}} · provjerene: {{lookedUp}} · na karti: {{withPoint}} · čekaju: {{waiting}}",
+        "withStores": "Adresa s uvezenim poslovnicama",
+        "withoutStores": "Bez uvezenih poslovnica (izvan regija ili lanac još nije uvezen)",
+        "noStores": "Ovdje nema uvezenih poslovnica."
+    },
     "notFound": {
         "title": "Stranica nije pronađena",
         "backHome": "Natrag na početnu"
@@ -91,7 +141,8 @@
         "GOOGLE_INVALID_TOKEN": "Google prijavu nije moguće provjeriti. Ponovno pokrenite prijavu i pokušajte opet.",
         "GOOGLE_ALREADY_SIGNED_IN": "Već ste prijavljeni. Odjavite se prije promjene računa.",
         "GOOGLE_CONFIG_FAILED": "Google prijava trenutačno nije dostupna. Pokušajte ponovno.",
-        "GOOGLE_SCRIPT_FAILED": "Gumb za Google prijavu nije moguće učitati. Provjerite vezu ili postavke preglednika."
+        "GOOGLE_SCRIPT_FAILED": "Gumb za Google prijavu nije moguće učitati. Provjerite vezu ili postavke preglednika.",
+        "TOO_MANY_REQUESTS": "Previše zahtjeva. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} })."
     },
     "planner": {
         "open": "Planiraj obroke",
