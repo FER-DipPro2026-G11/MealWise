@@ -111,7 +111,11 @@ export default function GoogleSignIn() {
                     {t("google.preparing")}
                 </p>
             )}
-            <div ref={buttonRef} hidden={isPending} />
+            <div
+                className="google-button-container"
+                ref={buttonRef}
+                hidden={isPending}
+            />
             {isPending && <p role="status">{t("google.verifying")}</p>}
             <ErrorMessage error={error} />
             {localError && (

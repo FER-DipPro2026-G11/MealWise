@@ -1,10 +1,12 @@
+import { ingredientId, allowedUnits } from "./catalog.js";
+
 export function newCriteria() {
     return {
         preferredChain: "",
         budget: "",
         days: "3",
         portions: "1",
-        meals: ["lunch", "dinner"],
+        meals: [],
         diet: "any",
         allergens: [],
         categories: [],
@@ -27,16 +29,19 @@ export function ingredients(text) {
                         .replace(/\s+/g, " ")
                         .toLocaleLowerCase("hr"),
                 )
-                .filter(Boolean),
+                .filter(Boolean)
+                .map((name) => ingredientId(name) ?? name),
         ),
     ];
 }
 
 function decimal(text, places) {
     const value = String(text).trim().replace(",", ".");
+
     if (!new RegExp(`^\\d+(?:\\.\\d{1,${places}})?$`).test(value)) {
         return NaN;
     }
+
     return Number(value);
 }
 
@@ -52,6 +57,37 @@ function whole(text, max) {
 
 export function validate(criteria, step) {
     const errors = {};
+
+    const allowed = {
+        preferredChain: ["", "kaufland", "lidl", "konzum", "plodine", "spar"],
+        diet: ["any", "vegetarian", "vegan"],
+        meals: ["breakfast", "lunch", "dinner"],
+        allergens: [
+            "gluten",
+            "milk",
+            "eggs",
+            "fish",
+            "peanuts",
+            "nuts",
+            "soy",
+            "sesame",
+            "shellfish",
+        ],
+        categories: ["meat", "fish", "pastaGrains", "vegetables", "eggsDairy"],
+        preferences: ["glutenFree", "lactoseFree", "highProtein"],
+    };
+
+    if (
+        step === 3 &&
+        Object.entries(allowed).some(([key, options]) =>
+            (Array.isArray(criteria[key])
+                ? criteria[key]
+                : [criteria[key]]
+            ).some((value) => !options.includes(value)),
+        )
+    ) {
+        errors.ingredients = "ingredients";
+    }
 
     if (step === 1 || step === 3) {
         const cents = budgetCents(criteria.budget);
@@ -91,7 +127,8 @@ export function validate(criteria, step) {
         if (
             [excluded, preferred].some(
                 (list) =>
-                    list.length > 20 || list.some((name) => name.length > 80),
+                    list.length > 20 ||
+                    list.some((name) => !ingredientId(name)),
             )
         ) {
             errors.ingredients = "ingredients";
@@ -102,7 +139,8 @@ export function validate(criteria, step) {
                 const quantity = decimal(row.quantity, 3);
 
                 return (
-                    !row.name.trim() ||
+                    !ingredientId(row.name) ||
+                    !allowedUnits(row.name).includes(row.unit) ||
                     row.name.trim().length > 80 ||
                     !Number.isFinite(quantity) ||
                     quantity <= 0 ||
@@ -114,9 +152,9 @@ export function validate(criteria, step) {
             errors.pantry = "pantry";
         }
 
-        const pantryKeys = criteria.pantry.map(
-            (row) => `${ingredients(row.name)[0]}:${row.unit}`,
-        );
+        const pantryKeys = criteria.pantry
+            .map((row) => ingredientId(row.name))
+            .filter(Boolean);
 
         if (new Set(pantryKeys).size !== pantryKeys.length) {
             errors.pantry = "duplicate";
@@ -134,7 +172,7 @@ export function toPayload(criteria) {
     }
 
     return {
-        version: 1,
+        version: 2,
         preferredChain: criteria.preferredChain || null,
         budgetCents: budgetCents(criteria.budget),
         days: Number(criteria.days),
@@ -144,10 +182,10 @@ export function toPayload(criteria) {
         allergens: [...criteria.allergens],
         preferredCategories: [...criteria.categories],
         preferences: [...criteria.preferences],
-        excludedIngredients: ingredients(criteria.excluded),
-        preferredIngredients: ingredients(criteria.preferred),
+        excludedIngredientIds: ingredients(criteria.excluded),
+        preferredIngredientIds: ingredients(criteria.preferred),
         pantry: criteria.pantry.map((row) => ({
-            name: row.name.normalize("NFC").trim(),
+            ingredientId: ingredientId(row.name),
             quantity: decimal(row.quantity, 3),
             unit: row.unit,
         })),

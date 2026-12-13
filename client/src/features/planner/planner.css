@@ -25,6 +25,15 @@
     font-weight: 700;
 }
 
+.planner-progress li button {
+    gap: 8px;
+    padding: 4px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    text-align: left;
+}
+
 .planner-progress li span {
     width: 28px;
     height: 28px;
@@ -96,30 +105,133 @@
 }
 
 .planner-panel .planner-choice {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.65rem;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 999px;
     min-height: 48px;
     padding: 0.8rem 1rem;
     cursor: pointer;
 }
 
-.planner-choice:has(input:checked) {
+.planner-panel .planner-choice input:not([type="file"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.planner-panel .planner-choice:has(input:checked) {
+    background: var(--leaf);
+    color: var(--on-leaf);
+    border-color: var(--leaf);
+    outline: none;
+    box-shadow: 0 0 16px color-mix(in srgb, var(--leaf) 18%, transparent);
+}
+
+.planner-panel .planner-choice:has(input:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+}
+
+.planner-panel .planner-choice:hover {
+    border-color: var(--leaf);
+}
+
+.planner-shops {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.planner-panel .planner-shops .planner-choice {
+    border-radius: 12px;
+    min-height: 112px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+    overflow-wrap: anywhere;
+}
+
+.planner-shops .planner-choice::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--muted);
+}
+
+.planner-shops [data-choice="kaufland"]::before {
+    background: #d20b32;
+}
+
+.planner-shops [data-choice="lidl"]::before {
+    background: #0053ab;
+}
+
+.planner-shops [data-choice="konzum"]::before {
+    background: #e40020;
+}
+
+.planner-shops [data-choice="plodine"]::before {
+    background: #f27b00;
+}
+
+.planner-shops [data-choice="spar"]::before {
+    background: #53a928;
+}
+
+.planner-panel .planner-shops .planner-choice:has(input:checked) {
+    background: var(--surface-dim);
+    color: var(--ink);
     outline: 2px solid var(--ink);
     outline-offset: -2px;
+}
+
+.planner-draft-note {
+    margin-bottom: 12px;
+}
+
+.planner-clear {
+    margin-bottom: 24px;
+}
+
+.ingredient-picker {
+    display: grid;
+    gap: 10px;
+}
+
+.ingredient-tags,
+.ingredient-results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ingredient-tags button {
     background: var(--surface-dim);
 }
 
-.planner-choice input {
-    width: 18px;
-    height: 18px;
-    min-height: 0;
-    padding: 0;
-    margin: 0;
-    accent-color: var(--leaf);
-    flex-shrink: 0;
+.ingredient-results {
+    max-height: 150px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.planner-pantry-row .ingredient-picker {
+    grid-column: 1 / -1;
+}
+
+.planner-pantry-row .ingredient-picker button {
+    grid-column: auto;
 }
 
 .planner-number-grid {
@@ -269,6 +381,10 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .planner-shops {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .planner-progress {
         gap: 0.65rem;
     }
@@ -282,4 +398,52 @@
     .planner-panel {
         animation: none;
     }
+}
+
+/* Question headings */
+.planner-panel legend {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 1rem;
+    color: var(--ink);
+}
+
+/* Field labels */
+.planner-panel form label,
+.planner-panel .ingredient-picker > label {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* Controls */
+.planner-panel button,
+.planner-panel input,
+.planner-panel select {
+    font-size: 1rem;
+}
+
+/* Supporting explanations */
+.planner-panel .planner-note {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+}
+
+/* Separate question groups */
+.planner-panel form > fieldset {
+    margin-block: 0.75rem;
+}
+
+.planner-panel form > .ingredient-picker {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+}
+
+.ingredient-picker {
+    gap: 0.875rem;
+}
+
+.ingredient-tags,
+.ingredient-results {
+    gap: 0.625rem;
 }

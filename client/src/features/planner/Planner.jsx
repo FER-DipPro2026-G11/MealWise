@@ -1,17 +1,34 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { budgetCents, newCriteria, toPayload, validate } from "./model";
+import { useAuth } from "../../auth/useAuth";
+import {
+    budgetCents,
+    ingredients,
+    newCriteria,
+    toPayload,
+    validate,
+} from "./model";
+import { ingredientLabel, allowedUnits } from "./catalog";
+import { loadDraft, saveDraft, clearDraft } from "./draft";
+import IngredientPicker from "./IngredientPicker";
 import "./planner.css";
 
 const CHAINS = ["Kaufland", "Lidl", "Konzum", "Plodine", "Spar"];
 
-function Choices({ title, options, value, onChange, radio = false }) {
+function Choices({
+    title,
+    options,
+    value,
+    onChange,
+    radio = false,
+    shops = false,
+}) {
     return (
-        <fieldset className="planner-options">
+        <fieldset className={`planner-options${shops ? " planner-shops" : ""}`}>
             <legend>{title}</legend>
             {options.map(([id, label]) => (
-                <label className="planner-choice" key={id}>
+                <label className="planner-choice" data-choice={id} key={id}>
                     <input
                         type={radio ? "radio" : "checkbox"}
                         name={radio ? "chain" : undefined}
@@ -34,9 +51,29 @@ function Field({ label, ...props }) {
     );
 }
 
+function Summary({ rows }) {
+    return (
+        <dl className="planner-summary">
+            {rows.map(([label, value]) => (
+                <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
+
 export default function Planner() {
+    const { user } = useAuth();
+    return <PlannerForm key={user.id} userId={user.id} />;
+}
+
+function PlannerForm({ userId }) {
     const { t, i18n } = useTranslation();
-    const [criteria, setCriteria] = useState(newCriteria);
+    const [criteria, setCriteria] = useState(() => loadDraft(userId));
+    const [draftSaved, setDraftSaved] = useState(true);
+    const [editing, setEditing] = useState(false);
     const [step, setStep] = useState(0);
     const [errors, setErrors] = useState({});
     const [confirmed, setConfirmed] = useState(null);
@@ -49,7 +86,20 @@ export default function Planner() {
     const busy = useRef(false);
     const animation = useRef(null);
     const alive = useRef(true);
-    const rowId = useRef(0);
+    const rowId = useRef(criteria.pantry.length);
+
+    useEffect(() => {
+        let cancelled = false;
+        const saved = saveDraft(userId, criteria);
+
+        queueMicrotask(() => {
+            if (!cancelled) setDraftSaved(saved);
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [userId, criteria]);
 
     useEffect(() => {
         alive.current = true;
@@ -61,7 +111,7 @@ export default function Planner() {
     }, []);
 
     useEffect(() => {
-        heading.current?.focus();
+        heading.current?.focus({ preventScroll: true });
     }, [step, confirmed]);
 
     const titles = [
@@ -129,14 +179,14 @@ export default function Planner() {
         dietConflict: t("planner.errorDietConflict"),
     };
 
-    const money = (cents) =>
-        new Intl.NumberFormat(i18n.resolvedLanguage, {
-            style: "currency",
-            currency: "EUR",
-        }).format(cents / 100);
-
     const cents = budgetCents(criteria.budget);
-    const budget = Number.isFinite(cents) && cents > 0 ? money(cents) : "—";
+    const budget =
+        Number.isFinite(cents) && cents > 0
+            ? new Intl.NumberFormat(i18n.resolvedLanguage, {
+                  style: "currency",
+                  currency: "EUR",
+              }).format(cents / 100)
+            : "—";
 
     const shop =
         CHAINS.find((name) => name.toLowerCase() === criteria.preferredChain) ??
@@ -151,6 +201,15 @@ export default function Planner() {
             .filter(([id]) => values.includes(id))
             .map(([, label]) => label)
             .join(", ") || t("planner.notSpecified");
+
+    const ingredientText = (value) =>
+        ingredients(value)
+            .map((id) => ingredientLabel(id, i18n.resolvedLanguage))
+            .join(", ") || t("planner.notSpecified");
+
+    const storageNote = draftSaved
+        ? t("planner.draftSaved")
+        : t("planner.draftFailed");
 
     function update(key, value) {
         setCriteria((current) => ({ ...current, [key]: value }));
@@ -169,9 +228,35 @@ export default function Planner() {
     function updatePantry(id, key, value) {
         update(
             "pantry",
-            criteria.pantry.map((row) =>
-                row.id === id ? { ...row, [key]: value } : row,
-            ),
+            criteria.pantry.map((row) => {
+                if (row.id !== id) return row;
+
+                if (key === "name" && value !== row.name) {
+                    const nextUnits = allowedUnits(value);
+
+                    return {
+                        ...row,
+                        name: value,
+                        quantity: "",
+                        unit: nextUnits.includes(row.unit)
+                            ? row.unit
+                            : (nextUnits[0] ?? ""),
+                    };
+                }
+
+                if (key === "unit" && value !== row.unit) {
+                    return {
+                        ...row,
+                        unit: value,
+                        quantity: "",
+                    };
+                }
+
+                return {
+                    ...row,
+                    [key]: value,
+                };
+            }),
         );
     }
 
@@ -183,11 +268,11 @@ export default function Planner() {
         setDirection(target > step ? "forward" : "backward");
 
         try {
-            const reduced = window.matchMedia(
-                "(prefers-reduced-motion: reduce)",
-            ).matches;
-
-            if (!reduced && panel.current?.animate) {
+            if (
+                !window.matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches &&
+                panel.current?.animate
+            ) {
                 animation.current = panel.current.animate(
                     [
                         { transform: "translateX(0)", opacity: 1 },
@@ -206,7 +291,7 @@ export default function Planner() {
                 await animation.current.finished;
             }
         } catch {
-            // An unmount cancels the animation.
+            // Unmounting cancels the animation.
         }
 
         if (!alive.current) return;
@@ -217,20 +302,41 @@ export default function Planner() {
         busy.current = false;
     }
 
+    async function navigate(target) {
+        if (moving) return;
+
+        setConfirmed(null);
+        setEditing(false);
+
+        if (target === 3) {
+            const issues = validate(criteria, 3);
+
+            if (Object.keys(issues).length) {
+                await go(Object.keys(validate(criteria, 1)).length ? 1 : 2);
+                setErrors(issues);
+                requestAnimationFrame(() => errorSummary.current?.focus());
+                return;
+            }
+        }
+
+        void go(target);
+    }
+
     function submit(event) {
         event.preventDefault();
         if (moving) return;
 
-        const nextErrors = validate(criteria, step);
-        setErrors(nextErrors);
+        const issues = validate(criteria, step);
+        setErrors(issues);
 
-        if (Object.keys(nextErrors).length) {
+        if (Object.keys(issues).length) {
             requestAnimationFrame(() => errorSummary.current?.focus());
             return;
         }
 
         if (step < 3) {
-            void go(step + 1);
+            void go(editing ? 3 : step + 1);
+            setEditing(false);
         } else {
             setConfirmed(toPayload(criteria));
         }
@@ -241,7 +347,13 @@ export default function Planner() {
             <section className="planner-review-block">
                 <div className="planner-review-heading">
                     <h2>{title}</h2>
-                    <button type="button" onClick={() => go(target)}>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setEditing(true);
+                            void go(target);
+                        }}
+                    >
                         {t("planner.edit")}
                     </button>
                 </div>
@@ -250,17 +362,15 @@ export default function Planner() {
         );
     }
 
-    function summary(rows) {
-        return (
-            <dl className="planner-summary">
-                {rows.map(([label, value]) => (
-                    <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                    </div>
-                ))}
-            </dl>
-        );
+    function resetDraft() {
+        if (!window.confirm(t("planner.clearConfirm"))) return;
+
+        clearDraft(userId);
+        setCriteria(newCriteria());
+        setConfirmed(null);
+        setEditing(false);
+        setErrors({});
+        void go(0);
     }
 
     return (
@@ -273,13 +383,27 @@ export default function Planner() {
                         key={title}
                         aria-current={index === step ? "step" : undefined}
                     >
-                        <span aria-hidden="true">
-                            {index === 0 ? "○" : index}
-                        </span>
-                        {title}
+                        <button
+                            type="button"
+                            disabled={moving}
+                            onClick={() => navigate(index)}
+                        >
+                            <span aria-hidden="true">{index + 1}</span>
+                            {title}
+                        </button>
                     </li>
                 ))}
             </ol>
+
+            <p className="planner-note planner-draft-note">{storageNote}</p>
+            <button
+                type="button"
+                className="planner-clear"
+                disabled={moving}
+                onClick={resetDraft}
+            >
+                {t("planner.clearDraft")}
+            </button>
 
             <div className="planner-layout">
                 <div className="planner-viewport">
@@ -292,12 +416,10 @@ export default function Planner() {
                         aria-busy={moving}
                     >
                         <p className="eyebrow">
-                            {step === 0
-                                ? t("planner.start")
-                                : t("planner.step", {
-                                      current: step,
-                                      total: 3,
-                                  })}
+                            {t("planner.step", {
+                                current: step + 1,
+                                total: 4,
+                            })}
                         </p>
 
                         <h1 id="planner-title" ref={heading} tabIndex={-1}>
@@ -309,9 +431,7 @@ export default function Planner() {
                                 <p role="status">
                                     {t("planner.readyDescription")}
                                 </p>
-                                <p className="muted">
-                                    {t("planner.sessionOnly")}
-                                </p>
+                                <p className="muted">{storageNote}</p>
                                 <button
                                     type="button"
                                     className="button-primary"
@@ -347,9 +467,9 @@ export default function Planner() {
                                         <p className="muted">
                                             {t("planner.storeDescription")}
                                         </p>
-
                                         <Choices
                                             radio
+                                            shops
                                             title={titles[0]}
                                             options={[
                                                 ["", t("planner.noPreference")],
@@ -363,7 +483,6 @@ export default function Planner() {
                                                 update("preferredChain", value)
                                             }
                                         />
-
                                         <p className="planner-note">
                                             {t("planner.storeNote")}
                                         </p>
@@ -375,7 +494,6 @@ export default function Planner() {
                                         <p className="muted">
                                             {t("planner.budgetNote")}
                                         </p>
-
                                         <Field
                                             label={t("planner.budget")}
                                             inputMode="decimal"
@@ -386,7 +504,6 @@ export default function Planner() {
                                             aria-invalid={Boolean(
                                                 errors.budget,
                                             )}
-                                            placeholder="30,00"
                                         />
 
                                         <div className="planner-number-grid">
@@ -407,7 +524,6 @@ export default function Planner() {
                                                     errors.days,
                                                 )}
                                             />
-
                                             <Field
                                                 label={t("planner.portions")}
                                                 type="number"
@@ -467,7 +583,6 @@ export default function Planner() {
                                                 toggle("allergens", value)
                                             }
                                         />
-
                                         <p className="planner-note">
                                             {t("planner.allergensNote")}
                                         </p>
@@ -492,43 +607,37 @@ export default function Planner() {
                                             }
                                         />
 
-                                        <label>
-                                            {t("planner.excluded")}
-                                            <textarea
-                                                rows="2"
-                                                maxLength={2000}
-                                                value={criteria.excluded}
-                                                onChange={(e) =>
-                                                    update(
-                                                        "excluded",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                            />
-                                        </label>
+                                        <IngredientPicker
+                                            label={t("planner.excluded")}
+                                            value={criteria.excluded}
+                                            unavailable={ingredients(
+                                                criteria.preferred,
+                                            )}
+                                            onChange={(value) =>
+                                                update("excluded", value)
+                                            }
+                                        />
 
-                                        <label>
-                                            {t("planner.preferred")}
-                                            <textarea
-                                                rows="2"
-                                                maxLength={2000}
-                                                value={criteria.preferred}
-                                                onChange={(e) =>
-                                                    update(
-                                                        "preferred",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                            />
-                                        </label>
-
-                                        <p className="planner-note">
-                                            {t("planner.listHint")}
-                                        </p>
+                                        <IngredientPicker
+                                            label={t("planner.preferred")}
+                                            value={criteria.preferred}
+                                            unavailable={ingredients(
+                                                criteria.excluded,
+                                            )}
+                                            onChange={(value) =>
+                                                update("preferred", value)
+                                            }
+                                        />
 
                                         <h2>{t("planner.pantryTitle")}</h2>
                                         <p className="muted">
                                             {t("planner.pantryDescription")}
+                                        </p>
+                                        <p
+                                            id="planner-measurement-hint"
+                                            className="planner-note"
+                                        >
+                                            {t("planner.measurementHint")}
                                         </p>
 
                                         {criteria.pantry.map((row, index) => (
@@ -539,23 +648,32 @@ export default function Planner() {
                                                 <legend>
                                                     {t(
                                                         "planner.ingredientNumber",
-                                                        {
-                                                            number: index + 1,
-                                                        },
+                                                        { number: index + 1 },
                                                     )}
                                                 </legend>
 
-                                                <Field
+                                                <IngredientPicker
+                                                    single
                                                     label={t(
                                                         "planner.ingredientName",
                                                     )}
                                                     value={row.name}
-                                                    maxLength={80}
-                                                    onChange={(e) =>
+                                                    unavailable={criteria.pantry
+                                                        .filter(
+                                                            (item) =>
+                                                                item.id !==
+                                                                row.id,
+                                                        )
+                                                        .flatMap((item) =>
+                                                            ingredients(
+                                                                item.name,
+                                                            ),
+                                                        )}
+                                                    onChange={(value) =>
                                                         updatePantry(
                                                             row.id,
                                                             "name",
-                                                            e.target.value,
+                                                            value,
                                                         )
                                                     }
                                                 />
@@ -566,6 +684,8 @@ export default function Planner() {
                                                     )}
                                                     inputMode="decimal"
                                                     value={row.quantity}
+                                                    disabled={!row.name}
+                                                    aria-describedby="planner-measurement-hint"
                                                     onChange={(e) =>
                                                         updatePantry(
                                                             row.id,
@@ -577,8 +697,19 @@ export default function Planner() {
 
                                                 <label>
                                                     {t("planner.unit")}
+
                                                     <select
                                                         value={row.unit}
+                                                        disabled={!row.name}
+                                                        aria-describedby="planner-measurement-hint"
+                                                        aria-invalid={Boolean(
+                                                            row.name &&
+                                                            !allowedUnits(
+                                                                row.name,
+                                                            ).includes(
+                                                                row.unit,
+                                                            ),
+                                                        )}
                                                         onChange={(e) =>
                                                             updatePantry(
                                                                 row.id,
@@ -587,16 +718,60 @@ export default function Planner() {
                                                             )
                                                         }
                                                     >
-                                                        {units.map(
-                                                            ([id, label]) => (
-                                                                <option
-                                                                    value={id}
-                                                                    key={id}
-                                                                >
-                                                                    {label}
-                                                                </option>
-                                                            ),
+                                                        {!row.name && (
+                                                            <option
+                                                                value={row.unit}
+                                                            >
+                                                                {t(
+                                                                    "planner.chooseIngredientFirst",
+                                                                )}
+                                                            </option>
                                                         )}
+
+                                                        {row.name &&
+                                                            !allowedUnits(
+                                                                row.name,
+                                                            ).includes(
+                                                                row.unit,
+                                                            ) && (
+                                                                <option
+                                                                    value={
+                                                                        row.unit
+                                                                    }
+                                                                    disabled
+                                                                >
+                                                                    {t(
+                                                                        "planner.invalidUnit",
+                                                                        {
+                                                                            unit:
+                                                                                row.unit ||
+                                                                                "—",
+                                                                        },
+                                                                    )}
+                                                                </option>
+                                                            )}
+
+                                                        {units
+                                                            .filter(([id]) =>
+                                                                allowedUnits(
+                                                                    row.name,
+                                                                ).includes(id),
+                                                            )
+                                                            .map(
+                                                                ([
+                                                                    id,
+                                                                    label,
+                                                                ]) => (
+                                                                    <option
+                                                                        value={
+                                                                            id
+                                                                        }
+                                                                        key={id}
+                                                                    >
+                                                                        {label}
+                                                                    </option>
+                                                                ),
+                                                            )}
                                                     </select>
                                                 </label>
 
@@ -615,9 +790,7 @@ export default function Planner() {
                                                 >
                                                     {t(
                                                         "planner.removeIngredient",
-                                                        {
-                                                            number: index + 1,
-                                                        },
+                                                        { number: index + 1 },
                                                     )}
                                                 </button>
                                             </fieldset>
@@ -635,7 +808,7 @@ export default function Planner() {
                                                         id: ++rowId.current,
                                                         name: "",
                                                         quantity: "",
-                                                        unit: "g",
+                                                        unit: "",
                                                     },
                                                 ])
                                             }
@@ -656,82 +829,94 @@ export default function Planner() {
                                         {reviewBlock(
                                             titles[1],
                                             1,
-                                            summary([
-                                                [t("planner.budget"), budget],
-                                                [
-                                                    t("planner.days"),
-                                                    criteria.days,
-                                                ],
-                                                [
-                                                    t("planner.portions"),
-                                                    criteria.portions,
-                                                ],
-                                                [
-                                                    t("planner.meals"),
-                                                    selected(
-                                                        meals,
-                                                        criteria.meals,
-                                                    ),
-                                                ],
-                                            ]),
+                                            <Summary
+                                                rows={[
+                                                    [
+                                                        t("planner.budget"),
+                                                        budget,
+                                                    ],
+                                                    [
+                                                        t("planner.days"),
+                                                        criteria.days,
+                                                    ],
+                                                    [
+                                                        t("planner.portions"),
+                                                        criteria.portions,
+                                                    ],
+                                                    [
+                                                        t("planner.meals"),
+                                                        selected(
+                                                            meals,
+                                                            criteria.meals,
+                                                        ),
+                                                    ],
+                                                ]}
+                                            />,
                                         )}
 
                                         {reviewBlock(
                                             titles[2],
                                             2,
                                             <>
-                                                {summary([
-                                                    [
-                                                        t("planner.diet"),
-                                                        diets.find(
-                                                            ([id]) =>
-                                                                id ===
-                                                                criteria.diet,
-                                                        )?.[1],
-                                                    ],
-                                                    [
-                                                        t("planner.allergens"),
-                                                        selected(
-                                                            allergens,
-                                                            criteria.allergens,
-                                                        ),
-                                                    ],
-                                                    [
-                                                        t("planner.categories"),
-                                                        selected(
-                                                            categories,
-                                                            criteria.categories,
-                                                        ),
-                                                    ],
-                                                    [
-                                                        t(
-                                                            "planner.extraPreferences",
-                                                        ),
-                                                        selected(
-                                                            preferences,
-                                                            criteria.preferences,
-                                                        ),
-                                                    ],
-                                                    [
-                                                        t("planner.excluded"),
-                                                        criteria.excluded ||
+                                                <Summary
+                                                    rows={[
+                                                        [
+                                                            t("planner.diet"),
+                                                            diets.find(
+                                                                ([id]) =>
+                                                                    id ===
+                                                                    criteria.diet,
+                                                            )?.[1],
+                                                        ],
+                                                        [
                                                             t(
-                                                                "planner.notSpecified",
+                                                                "planner.allergens",
                                                             ),
-                                                    ],
-                                                    [
-                                                        t("planner.preferred"),
-                                                        criteria.preferred ||
+                                                            selected(
+                                                                allergens,
+                                                                criteria.allergens,
+                                                            ),
+                                                        ],
+                                                        [
                                                             t(
-                                                                "planner.notSpecified",
+                                                                "planner.categories",
                                                             ),
-                                                    ],
-                                                ])}
+                                                            selected(
+                                                                categories,
+                                                                criteria.categories,
+                                                            ),
+                                                        ],
+                                                        [
+                                                            t(
+                                                                "planner.extraPreferences",
+                                                            ),
+                                                            selected(
+                                                                preferences,
+                                                                criteria.preferences,
+                                                            ),
+                                                        ],
+                                                        [
+                                                            t(
+                                                                "planner.excluded",
+                                                            ),
+                                                            ingredientText(
+                                                                criteria.excluded,
+                                                            ),
+                                                        ],
+                                                        [
+                                                            t(
+                                                                "planner.preferred",
+                                                            ),
+                                                            ingredientText(
+                                                                criteria.preferred,
+                                                            ),
+                                                        ],
+                                                    ]}
+                                                />
 
                                                 <h3>
                                                     {t("planner.pantryTitle")}
                                                 </h3>
-
                                                 {criteria.pantry.length ? (
                                                     <ul>
                                                         {criteria.pantry.map(
@@ -739,7 +924,11 @@ export default function Planner() {
                                                                 <li
                                                                     key={row.id}
                                                                 >
-                                                                    {row.name} —{" "}
+                                                                    {ingredientLabel(
+                                                                        row.name,
+                                                                        i18n.resolvedLanguage,
+                                                                    )}
+                                                                    {" — "}
                                                                     {
                                                                         row.quantity
                                                                     }{" "}
@@ -765,13 +954,13 @@ export default function Planner() {
                                         )}
 
                                         <p className="planner-note">
-                                            {t("planner.sessionOnly")}
+                                            {storageNote}
                                         </p>
                                     </>
                                 )}
 
                                 <div className="planner-actions">
-                                    {step > 0 && (
+                                    {step > 0 && !editing && (
                                         <button
                                             type="button"
                                             disabled={moving}
@@ -780,7 +969,6 @@ export default function Planner() {
                                             {t("planner.back")}
                                         </button>
                                     )}
-
                                     <button
                                         type="submit"
                                         className="button-primary"
@@ -788,7 +976,9 @@ export default function Planner() {
                                     >
                                         {step === 3
                                             ? t("planner.confirm")
-                                            : t("planner.next")}
+                                            : editing
+                                              ? t("planner.returnReview")
+                                              : t("planner.next")}
                                     </button>
                                 </div>
                             </form>
@@ -803,20 +993,19 @@ export default function Planner() {
                     <p className="receipt-heading">
                         {t("planner.receiptTitle")}
                     </p>
-
-                    {summary([
-                        [titles[0], shop],
-                        [t("planner.budget"), budget],
-                        [t("planner.days"), criteria.days || "—"],
-                        [t("planner.portions"), criteria.portions || "—"],
-                    ])}
-
+                    <Summary
+                        rows={[
+                            [titles[0], shop],
+                            [t("planner.budget"), budget],
+                            [t("planner.days"), criteria.days || "—"],
+                            [t("planner.portions"), criteria.portions || "—"],
+                        ]}
+                    />
                     <p className="receipt-total">
                         {validBasics
                             ? t("planner.totals", { slots, servings })
                             : t("planner.completeBasics")}
                     </p>
-
                     <p className="planner-note">{t("planner.noPriceYet")}</p>
                 </aside>
             </div>
