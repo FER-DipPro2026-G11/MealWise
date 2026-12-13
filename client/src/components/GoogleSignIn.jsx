@@ -61,8 +61,14 @@ export default function GoogleSignIn() {
                     },
                 });
 
+                // Only redraw when the width changes. Redrawing changes the
+                // container's height, which fires the observer again, so
+                // reacting to every resize redraws the button nonstop.
+                let renderedWidth = 0;
                 function renderButton() {
-                    if (!container.clientWidth) return;
+                    const width = Math.min(360, container.clientWidth);
+                    if (!width || width === renderedWidth) return;
+                    renderedWidth = width;
 
                     container.replaceChildren();
 
@@ -71,7 +77,7 @@ export default function GoogleSignIn() {
                         theme: "outline",
                         size: "large",
                         locale,
-                        width: Math.min(360, container.clientWidth),
+                        width,
                     });
                 }
 
