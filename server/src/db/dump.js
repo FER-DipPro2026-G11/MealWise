@@ -4,10 +4,22 @@
 //
 // Covers the public schema: tables, columns, defaults, identity/serial
 // sequences, enums, extensions, primary/unique/check/exclusion/foreign key
-// constraints, indexes and all rows. Views, functions, triggers and domains
-// are not dumped; the dump warns if the database has any.
+// constraints, indexes and all rows, except those of REBUILT_TABLES. Views,
+// functions, triggers and domains are not dumped; the dump warns if the
+// database has any.
 
 const ROWS_PER_INSERT = 100;
+
+// Filled by the price import (prices/), which fills them again after a
+// restore: dumped empty, as their rows take hundreds of MB.
+// store_locations is dumped, as geocoding it again takes an hour.
+const REBUILT_TABLES = new Set([
+    "price_chain_imports",
+    "prices",
+    "product_chain_prices",
+    "products",
+    "stores",
+]);
 
 // Values are read as text, so every value becomes a quoted string literal;
 // Postgres converts it back to the column's type on insert.
@@ -15,8 +27,10 @@ function literal(value) {
     return value === null ? "NULL" : `'${value.replaceAll("'", "''")}'`;
 }
 
-// Returns { sql, rowCounts, warnings } for the database the client is
-// connected to: one consistent, read-only snapshot of all of it.
+// Returns { sql, rowCounts, skippedTables, warnings } for the database the
+// client is connected to: one consistent, read-only snapshot of all of it.
+// rowCounts: [table, rows] of dumped tables; skippedTables: tables dumped
+// without their rows (REBUILT_TABLES).
 export async function createDump(client) {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
     try {
@@ -139,7 +153,7 @@ async function dump(client) {
 
     // --- Tables ----------------------------------------------------------
     const tables = await query(`
-        SELECT c.oid, quote_ident(c.relname) AS name
+        SELECT c.oid, c.relname, quote_ident(c.relname) AS name
         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = 'public' AND c.relkind = 'r'
         ORDER BY c.relname
@@ -149,6 +163,7 @@ async function dump(client) {
     const indexSql = [];
     const foreignKeySql = [];
     const rowCounts = [];
+    const skippedTables = [];
 
     for (const table of tables) {
         const columns = await query(
@@ -210,6 +225,11 @@ async function dump(client) {
             [table.oid],
         );
         for (const { definition } of indexes) indexSql.push(`${definition};`);
+
+        if (REBUILT_TABLES.has(table.relname)) {
+            skippedTables.push(table.name);
+            continue;
+        }
 
         // Rows, ordered by primary key so dumps are stable between runs.
         const [{ pk }] = await query(
@@ -275,5 +295,5 @@ async function dump(client) {
         out.push("-- WARNING: not included in this dump:");
         out.push(...warnings.map((w) => `--   ${w}`), "");
     }
-    return { sql: out.join("\n"), rowCounts, warnings };
+    return { sql: out.join("\n"), rowCounts, skippedTables, warnings };
 }

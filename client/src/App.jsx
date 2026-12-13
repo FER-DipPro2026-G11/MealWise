@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Link, Routes, Route } from "react-router";
 import { useTranslation } from "react-i18next";
 import ThemeSwitcher from "./components/ThemeSwitcher";
@@ -8,6 +9,10 @@ import LanguageSwitcher from "./components/LanguageSwitcher";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import Prices from "./pages/Prices";
+
+// Loaded when first opened: the map library is as big as the rest of the app.
+const PriceMap = lazy(() => import("./pages/PriceMap"));
 
 export default function App() {
     const { t } = useTranslation();
@@ -25,6 +30,13 @@ export default function App() {
                 <Link className="wordmark" to="/">
                     MealWise<span aria-hidden="true">.</span>
                 </Link>
+                <nav
+                    aria-label={t("nav.label")}
+                    className="flex flex-wrap gap-4"
+                >
+                    <Link to="/prices">{t("nav.prices")}</Link>
+                    <Link to="/prices/map">{t("nav.map")}</Link>
+                </nav>
                 <div className="header-controls flex flex-wrap items-center gap-4">
                     <LanguageSwitcher />
                     <ThemeSwitcher />
@@ -54,6 +66,19 @@ export default function App() {
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
+                    <Route path="/prices" element={<Prices />} />
+                    <Route
+                        path="/prices/map"
+                        element={
+                            <Suspense
+                                fallback={
+                                    <p role="status">{t("common.loading")}</p>
+                                }
+                            >
+                                <PriceMap />
+                            </Suspense>
+                        }
+                    />
 
                     <Route element={<RequireAuth />}>
                         {/* Rute koje zahtijevaju prijavu idu ovdje. */}
