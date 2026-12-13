@@ -7,28 +7,26 @@ export default function AuthLayout({ title, description, children }) {
         <div className="auth-layout grid gap-8 lg:grid-cols-2">
             <aside className="auth-intro">
                 <p className="eyebrow">MealWise</p>
-                <h2>{t("design.heroTitle")}</h2>
-                <p className="intro-copy">{t("design.heroDescription")}</p>
+                <h2>{t("intro.title")}</h2>
+                <p className="intro-copy">{t("intro.description")}</p>
 
                 <div className="receipt">
-                    <p className="receipt-heading">
-                        {t("design.receiptTitle")}
-                    </p>
+                    <p className="receipt-heading">{t("intro.planTitle")}</p>
                     <dl>
                         <div>
-                            <dt>{t("design.budget")}</dt>
-                            <dd>{t("design.yourChoice")}</dd>
+                            <dt>{t("intro.budget")}</dt>
+                            <dd>{t("intro.budgetNote")}</dd>
                         </div>
                         <div>
-                            <dt>{t("design.preferences")}</dt>
-                            <dd>{t("design.yourTaste")}</dd>
+                            <dt>{t("intro.preferences")}</dt>
+                            <dd>{t("intro.preferencesNote")}</dd>
                         </div>
                         <div>
-                            <dt>{t("design.pantry")}</dt>
-                            <dd>{t("design.useWhatYouHave")}</dd>
+                            <dt>{t("intro.pantry")}</dt>
+                            <dd>{t("intro.pantryNote")}</dd>
                         </div>
                     </dl>
-                    <p className="receipt-total">{t("design.receiptResult")}</p>
+                    <p className="receipt-total">{t("intro.planResult")}</p>
                 </div>
             </aside>
 

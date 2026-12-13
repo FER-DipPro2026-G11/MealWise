@@ -34,7 +34,3 @@ export function fetchGoogleConfig() {
 export function signInGoogle(body) {
     return api("/auth/google", { method: "POST", body });
 }
-
-export function linkGoogle(body) {
-    return api("/auth/google/link", { method: "POST", body });
-}

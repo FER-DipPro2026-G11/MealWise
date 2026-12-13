@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/useAuth";
 import ErrorMessage from "../components/ErrorMessage";
 import AvatarEditor from "../components/AvatarEditor";
-import GoogleSignIn from "../components/GoogleSignIn";
+import UsernameEditor from "../components/UsernameEditor";
 
 export default function Home() {
     const { t } = useTranslation();
@@ -12,33 +12,30 @@ export default function Home() {
     return (
         <div className="home-layout grid gap-8 lg:grid-cols-2">
             <section className="home-intro">
-                <p className="eyebrow">{t("design.homeEyebrow")}</p>
-                <h1>{t("design.heroTitle")}</h1>
-                <p className="intro-copy">{t("design.heroDescription")}</p>
+                <p className="eyebrow">{t("intro.eyebrow")}</p>
+                <h1>{t("intro.title")}</h1>
+                <p className="intro-copy">{t("intro.description")}</p>
 
                 {!user && !isLoading && (
                     <div className="home-actions flex flex-wrap gap-3">
-                        <Link className="button-primary" to="/register">
-                            {t("auth.registerLink")}
-                        </Link>
-                        <Link className="button-secondary" to="/login">
-                            {t("auth.loginLink")}
+                        <Link className="button-primary" to="/login">
+                            {t("home.signIn")}
                         </Link>
                     </div>
                 )}
 
                 <div className="purpose-list">
                     <p>
-                        <strong>{t("design.budget")}</strong>
-                        <span>{t("design.budgetDescription")}</span>
+                        <strong>{t("intro.budget")}</strong>
+                        <span>{t("intro.budgetDescription")}</span>
                     </p>
                     <p>
-                        <strong>{t("design.preferences")}</strong>
-                        <span>{t("design.preferencesDescription")}</span>
+                        <strong>{t("intro.preferences")}</strong>
+                        <span>{t("intro.preferencesDescription")}</span>
                     </p>
                     <p>
-                        <strong>{t("design.pantry")}</strong>
-                        <span>{t("design.pantryDescription")}</span>
+                        <strong>{t("intro.pantry")}</strong>
+                        <span>{t("intro.pantryDescription")}</span>
                     </p>
                 </div>
             </section>
@@ -48,14 +45,12 @@ export default function Home() {
                     className="account-card receipt"
                     aria-labelledby="account-title"
                 >
-                    <h2 id="account-title">{t("design.accountTitle")}</h2>
+                    <h2 id="account-title">{t("account.title")}</h2>
 
                     <AvatarEditor />
 
-                    <p className="account-username">{user.username}</p>
+                    <UsernameEditor />
                     <p className="muted account-email">{user.email}</p>
-
-                    <GoogleSignIn link />
 
                     <div className="receipt-total">
                         <button
@@ -63,21 +58,17 @@ export default function Home() {
                             onClick={() => logout.mutate()}
                             disabled={logout.isPending}
                         >
-                            {t("home.logout")}
+                            {t("account.logout")}
                         </button>
                         <ErrorMessage error={logout.error} />
                     </div>
                 </section>
             ) : (
                 <aside className="welcome-card receipt">
-                    <p className="receipt-heading">
-                        {t("design.receiptTitle")}
-                    </p>
-                    <h2>{t("design.welcomeTitle")}</h2>
-                    <p>{t("design.welcomeDescription")}</p>
-                    <div className="receipt-total">
-                        {t("design.receiptResult")}
-                    </div>
+                    <p className="receipt-heading">{t("intro.planTitle")}</p>
+                    <h2>{t("home.welcomeTitle")}</h2>
+                    <p>{t("home.welcomeDescription")}</p>
+                    <div className="receipt-total">{t("intro.planResult")}</div>
                 </aside>
             )}
         </div>

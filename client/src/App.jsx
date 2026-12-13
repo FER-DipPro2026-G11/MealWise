@@ -7,17 +7,18 @@ import RequireAuth from "./auth/RequireAuth";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
-import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 
 export default function App() {
     const { t } = useTranslation();
     const { connectionError, isLoading, retryConnection } = useAuth();
 
+    // WebStorm can't find ids set in JSX: #main-content is the <main> below.
+    // noinspection HtmlUnknownAnchorTarget
     return (
         <>
             <a className="skip-link" href="#main-content">
-                {t("design.skipToContent")}
+                {t("app.skipToContent")}
             </a>
 
             <header className="site-header">
@@ -33,7 +34,7 @@ export default function App() {
             <main id="main-content" className="site-main" tabIndex={-1}>
                 {isLoading && (
                     <p className="notice notice-loading" role="status">
-                        {t("design.connecting")}
+                        {t("app.connecting")}
                     </p>
                 )}
 
@@ -45,7 +46,7 @@ export default function App() {
                             className="button-secondary"
                             onClick={() => retryConnection()}
                         >
-                            {t("design.retry")}
+                            {t("common.tryAgain")}
                         </button>
                     </div>
                 )}
@@ -53,7 +54,6 @@ export default function App() {
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
-                    <Route path="/register" element={<Register />} />
 
                     <Route element={<RequireAuth />}>
                         {/* Rute koje zahtijevaju prijavu idu ovdje. */}
@@ -65,7 +65,7 @@ export default function App() {
             </main>
 
             <footer className="site-footer">
-                MealWise <span aria-hidden="true">/</span> {t("design.footer")}
+                MealWise <span aria-hidden="true">/</span> {t("app.footer")}
             </footer>
         </>
     );

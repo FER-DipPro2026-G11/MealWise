@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
 import { OAuth2Client } from "google-auth-library";
 import {
+    googleConfig,
     newGoogleNonce,
     validGoogleNonce,
     sameNonce,
     verifyGoogleCredential,
 } from "../src/utils/google.js";
-import { hashPassword, verifyPassword } from "../src/utils/password.js";
+
+// utils/google.js: its settings, the sign-in nonce and checking Google's
+// ID token.
 
 afterEach(() => mock.restoreAll());
 
@@ -92,59 +95,51 @@ test("verified tokens still require a matching nonce and verified email", async 
     }
 });
 
-test("Google-only accounts cannot authenticate with a local password", async () => {
-    assert.equal(await verifyPassword("anything", null), false);
-    assert.equal(await verifyPassword("anything", undefined), false);
-    assert.equal(await verifyPassword("anything", "not-a-hash"), false);
-});
-
-test("existing password hashing and verification continue working", async () => {
-    const stored = await hashPassword("correct-password");
-    assert.ok(await verifyPassword("correct-password", stored));
-    assert.equal(await verifyPassword("wrong-password", stored), false);
-});
-
-test("password login rejects a Google-only user even when the dummy password matches", async () => {
-    process.env.DATABASE_URL ||= "postgresql://test:test@localhost/test";
-    const { default: pool } = await import("../src/db/pool.js");
-    mock.method(pool, "query", async (sql) => {
-        assert.match(sql, /FROM users/);
-        return {
-            rows: [
-                {
-                    id: 1,
-                    username: "googleonly",
-                    email: "test@example.com",
-                    passwordHash: null,
-                    hasAvatar: false,
-                },
-            ],
-        };
-    });
-    const { default: express } = await import("express");
-    const { default: authRouter } = await import("../src/routes/auth.js");
-    const app = express();
-    app.use(express.json());
-    app.use("/auth", authRouter);
-    const server = app.listen(0, "127.0.0.1");
+// Runs fn with these environment variables (undefined removes one), then
+// puts them back.
+function withEnv(vars, fn) {
+    const saved = Object.fromEntries(
+        Object.keys(vars).map((name) => [name, process.env[name]]),
+    );
+    const set = (values) => {
+        for (const [name, value] of Object.entries(values)) {
+            if (value === undefined) delete process.env[name];
+            else process.env[name] = value;
+        }
+    };
+    set(vars);
     try {
-        await new Promise((resolve) => server.once("listening", resolve));
-        const response = await fetch(
-            `http://127.0.0.1:${server.address().port}/auth/login`,
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    login: "googleonly",
-                    password: "timing-equalizer",
-                }),
-            },
-        );
-        assert.equal(response.status, 401);
-        assert.equal((await response.json()).code, "INVALID_CREDENTIALS");
+        return fn();
     } finally {
-        server.closeAllConnections();
-        await new Promise((resolve) => server.close(resolve));
-        await pool.end();
+        set(saved);
     }
+}
+
+test("Google settings are required, since there's no other way to sign in", () => {
+    for (const vars of [
+        { GOOGLE_CLIENT_ID: undefined, APP_ORIGIN: "http://localhost:5173" },
+        { GOOGLE_CLIENT_ID: "client", APP_ORIGIN: undefined },
+        { GOOGLE_CLIENT_ID: "  ", APP_ORIGIN: "http://localhost:5173" },
+    ]) {
+        withEnv(vars, () =>
+            assert.throws(googleConfig, /GOOGLE_CLIENT_ID and APP_ORIGIN/),
+        );
+    }
+    withEnv({ GOOGLE_CLIENT_ID: "client", APP_ORIGIN: "localhost" }, () =>
+        assert.throws(googleConfig, /APP_ORIGIN must be a URL/),
+    );
+});
+
+test("APP_ORIGIN is reduced to its origin, as browsers send it", () => {
+    const config = withEnv(
+        {
+            GOOGLE_CLIENT_ID: " client ",
+            APP_ORIGIN: "https://MealWise.example/some/page",
+        },
+        googleConfig,
+    );
+    assert.deepEqual(config, {
+        clientId: "client",
+        origin: "https://mealwise.example",
+    });
 });

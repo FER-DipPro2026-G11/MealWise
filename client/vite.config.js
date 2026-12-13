@@ -11,4 +11,10 @@ export default defineConfig({
             "/api": "http://localhost:3000",
         },
     },
+    // `npm test` (Vitest). Runs in Node with jsdom, a simulated page: no
+    // browser is needed or opened.
+    test: {
+        environment: "jsdom",
+        setupFiles: ["./src/test/setup.js"],
+    },
 });

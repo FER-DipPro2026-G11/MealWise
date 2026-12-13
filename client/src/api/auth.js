@@ -14,22 +14,6 @@ export async function fetchCurrentUser() {
     }
 }
 
-export async function login(credentials) {
-    const { user } = await api("/auth/login", {
-        method: "POST",
-        body: credentials,
-    });
-    return user;
-}
-
-export async function register(credentials) {
-    const { user } = await api("/auth/register", {
-        method: "POST",
-        body: credentials,
-    });
-    return user;
-}
-
 export function logout() {
     return api("/auth/logout", { method: "POST" });
 }
