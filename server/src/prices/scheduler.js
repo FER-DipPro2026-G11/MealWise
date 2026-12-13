@@ -30,7 +30,7 @@ async function runCheck() {
     }
 }
 
-// Checks for new prices now, then every 15 minutes. Doesn't wait for the
+// Checks for new prices now, then every 30 minutes. Doesn't wait for the
 // first check, so a slow download never delays anything else.
 export function startPriceUpdateTask() {
     runCheck();

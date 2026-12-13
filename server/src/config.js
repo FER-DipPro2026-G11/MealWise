@@ -25,3 +25,12 @@ export function readTrustProxyHops(value) {
     }
     return hops;
 }
+
+export function readPriceUpdateEnabled(value) {
+    if (value === undefined || value.trim() === "") return false;
+    if (value === "true") return true;
+    if (value === "false") return false;
+    throw new Error(
+        `PRICE_UPDATES_ENABLED must be "true" or "false", got "${value}"`,
+    );
+}
