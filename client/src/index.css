@@ -639,3 +639,9 @@ button:not(.button-primary):hover {
     margin-right: 0.5rem;
     border-radius: 50%;
 }
+
+.google-button-container {
+    width: 100%;
+    max-width: 360px;
+    min-height: 44px;
+}

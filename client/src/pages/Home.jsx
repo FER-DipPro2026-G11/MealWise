@@ -24,6 +24,14 @@ export default function Home() {
                     </div>
                 )}
 
+                {user && (
+                    <div className="home-actions">
+                        <Link className="button-primary" to="/plan">
+                            {t("planner.open")}
+                        </Link>
+                    </div>
+                )}
+
                 <div className="purpose-list">
                     <p>
                         <strong>{t("intro.budget")}</strong>
