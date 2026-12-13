@@ -1,6 +1,9 @@
 import { screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
+import en from "../../i18n/locales/en.json";
 import { renderApp, testUser } from "../../test/render";
+import { saveDraft } from "./draft";
+import { newCriteria } from "./model";
 import Planner from "./Planner";
 
 async function start() {
@@ -13,37 +16,50 @@ async function start() {
     await result.actions.click(
         form().getByRole("button", { name: "Continue" }),
     );
+    for (const meal of ["Breakfast", "Lunch", "Dinner"]) {
+        await result.actions.click(
+            form().getByRole("checkbox", { name: meal }),
+        );
+    }
 
     return { ...result, form };
 }
 
-test("validates budget, preserves answers and confirms without an API", async () => {
+test("navigation validates required fields and edits return to review", async () => {
     const { actions, form } = await start();
 
-    await actions.click(form().getByRole("button", { name: "Continue" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(
-        "Enter a shopping budget",
+    await actions.click(
+        screen.getByRole("button", { name: "Review your criteria" }),
     );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(en.planner.errorBudget);
 
     await actions.type(
         form().getByRole("textbox", { name: "Shopping budget (€)" }),
         "30,50",
     );
 
-    await actions.click(form().getByRole("button", { name: "Continue" }));
-    await actions.click(form().getByRole("button", { name: "Back" }));
+    expect(form().getByRole("checkbox", { name: "Breakfast" })).toBeChecked();
 
-    expect(
-        form().getByRole("textbox", { name: "Shopping budget (€)" }),
-    ).toHaveValue("30,50");
-
-    await actions.click(form().getByRole("button", { name: "Continue" }));
-    await actions.click(form().getByRole("button", { name: "Continue" }));
+    await actions.click(
+        screen.getByRole("button", { name: "Review your criteria" }),
+    );
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
         "Review your criteria",
     );
-    expect(form().getByText("Lidl")).toBeInTheDocument();
+
+    await actions.click(form().getAllByRole("button", { name: "Edit" })[0]);
+
+    await actions.click(
+        form().getByRole("radio", { name: "Spar", exact: true }),
+    );
+
+    await actions.click(
+        form().getByRole("button", { name: "Save and return to review" }),
+    );
+
+    expect(form().getByText("Spar")).toBeInTheDocument();
 
     await actions.click(
         form().getByRole("button", { name: "Confirm criteria" }),
@@ -52,15 +68,9 @@ test("validates budget, preserves answers and confirms without an API", async ()
     expect(screen.getByRole("status")).toHaveTextContent(
         "after recipes and prices are connected",
     );
-
-    await actions.click(screen.getByRole("button", { name: "Edit criteria" }));
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-        "Review your criteria",
-    );
 });
 
-test("blocks conflicting ingredients and invalid pantry quantities", async () => {
+test("preferred and excluded pickers hide opposite choices", async () => {
     const { actions, form } = await start();
 
     await actions.type(
@@ -69,49 +79,247 @@ test("blocks conflicting ingredients and invalid pantry quantities", async () =>
     );
     await actions.click(form().getByRole("button", { name: "Continue" }));
 
-    await actions.type(
-        form().getByRole("textbox", {
+    const excluded = within(
+        form().getByRole("group", {
             name: "Excluded ingredients and other allergens",
         }),
-        "riža",
     );
-    await actions.type(
-        form().getByRole("textbox", {
+    const preferred = within(
+        form().getByRole("group", {
             name: "Ingredients you would like to include",
         }),
-        "Riža",
+    );
+
+    await actions.type(excluded.getByRole("searchbox"), "riza");
+    await actions.click(
+        excluded.getByRole("button", { name: "Rice", exact: true }),
+    );
+
+    await actions.type(preferred.getByRole("searchbox"), "rice");
+
+    expect(
+        preferred.queryByRole("button", { name: "Rice", exact: true }),
+    ).not.toBeInTheDocument();
+
+    await actions.click(
+        excluded.getByRole("button", { name: "Rice · Remove" }),
+    );
+    await actions.click(
+        preferred.getByRole("button", { name: "Rice", exact: true }),
+    );
+
+    expect(
+        excluded.queryByRole("button", { name: "Rice", exact: true }),
+    ).not.toBeInTheDocument();
+
+    await actions.click(
+        preferred.getByRole("button", { name: "Rice · Remove" }),
+    );
+
+    expect(
+        excluded.getByRole("button", { name: "Rice", exact: true }),
+    ).toBeInTheDocument();
+});
+
+test("answers restore after remounting the page", async () => {
+    const first = await start();
+
+    await first.actions.type(
+        first.form().getByRole("textbox", { name: "Shopping budget (€)" }),
+        "42",
+    );
+
+    first.unmount();
+
+    const next = renderApp(<Planner />, { user: testUser() });
+
+    await next.actions.click(
+        screen.getByRole("button", { name: "Budget and portions" }),
+    );
+
+    expect(
+        screen.getByRole("textbox", { name: "Shopping budget (€)" }),
+    ).toHaveValue("42");
+});
+
+test("ingredients used in another pantry row are hidden until released", async () => {
+    const { actions, form } = await start();
+
+    await actions.type(
+        form().getByRole("textbox", { name: "Shopping budget (€)" }),
+        "30",
+    );
+    await actions.click(form().getByRole("button", { name: "Continue" }));
+
+    await actions.click(form().getByRole("button", { name: "Add ingredient" }));
+
+    const first = within(
+        form().getByRole("group", {
+            name: "Ingredient 1",
+            exact: true,
+        }),
+    );
+
+    await actions.click(
+        first.getByRole("button", { name: "Rice", exact: true }),
     );
 
     await actions.click(form().getByRole("button", { name: "Add ingredient" }));
-    await actions.type(
-        form().getByRole("textbox", { name: "Ingredient name" }),
-        "Rice",
-    );
-    await actions.type(
-        form().getByRole("textbox", { name: "Available quantity" }),
-        "0",
+
+    const second = within(
+        form().getByRole("group", {
+            name: "Ingredient 2",
+            exact: true,
+        }),
     );
 
-    await actions.click(form().getByRole("button", { name: "Continue" }));
+    expect(
+        second.queryByRole("button", { name: "Rice", exact: true }),
+    ).not.toBeInTheDocument();
+
+    await actions.type(second.getByRole("searchbox"), "riza");
+
+    expect(
+        second.queryByRole("button", { name: "Rice", exact: true }),
+    ).not.toBeInTheDocument();
+
+    await actions.click(first.getByRole("button", { name: "Rice · Remove" }));
+
+    expect(
+        second.getByRole("button", { name: "Rice", exact: true }),
+    ).toBeInTheDocument();
+
+    await actions.click(
+        second.getByRole("button", { name: "Rice", exact: true }),
+    );
+
+    expect(
+        first.queryByRole("button", { name: "Rice", exact: true }),
+    ).not.toBeInTheDocument();
+
+    await actions.click(
+        form().getByRole("button", { name: "Remove ingredient 2" }),
+    );
+
+    expect(
+        first.getByRole("button", { name: "Rice", exact: true }),
+    ).toBeInTheDocument();
+});
+
+test("a conflicting saved draft is still rejected", async () => {
+    const account = testUser();
+
+    saveDraft(account.id, {
+        ...newCriteria(),
+        budget: "30",
+        excluded: "rice",
+        preferred: "riža",
+    });
+
+    const { actions } = renderApp(<Planner />, { user: account });
+
+    await actions.click(
+        screen.getByRole("button", { name: "Review your criteria" }),
+    );
 
     expect(screen.getByRole("alert")).toHaveTextContent(
         "both preferred and excluded",
     );
-    expect(screen.getByRole("alert")).toHaveTextContent("quantity above 0");
+});
 
-    await actions.clear(
-        form().getByRole("textbox", {
-            name: "Ingredients you would like to include",
+test("pantry units follow the ingredient and changes clear quantities", async () => {
+    const { actions, form } = await start();
+
+    await actions.type(
+        form().getByRole("textbox", { name: "Shopping budget (€)" }),
+        "30",
+    );
+    await actions.click(form().getByRole("button", { name: "Continue" }));
+    await actions.click(form().getByRole("button", { name: "Add ingredient" }));
+
+    const stock = within(
+        form().getByRole("group", {
+            name: "Ingredient 1",
+            exact: true,
         }),
     );
-    await actions.clear(
-        form().getByRole("textbox", { name: "Available quantity" }),
-    );
-    await actions.type(
-        form().getByRole("textbox", { name: "Available quantity" }),
-        "200",
+
+    const quantity = stock.getByRole("textbox", {
+        name: "Available quantity",
+    });
+    const unit = stock.getByRole("combobox", { name: "Unit" });
+
+    expect(unit).toBeDisabled();
+    expect(quantity).toBeDisabled();
+
+    await actions.click(
+        stock.getByRole("button", { name: "Milk", exact: true }),
     );
 
-    await actions.click(form().getByRole("button", { name: "Continue" }));
-    expect(form().getByText("Rice — 200 g")).toBeInTheDocument();
+    expect([...unit.options].map((option) => option.value)).toEqual([
+        "ml",
+        "l",
+    ]);
+
+    await actions.type(quantity, "200");
+    await actions.selectOptions(unit, "l");
+    expect(quantity).toHaveValue("");
+
+    await actions.type(quantity, "1");
+    await actions.click(
+        stock.getByRole("button", { name: "Pasta", exact: true }),
+    );
+
+    expect([...unit.options].map((option) => option.value)).toEqual([
+        "g",
+        "kg",
+    ]);
+    expect(unit).toHaveValue("g");
+    expect(quantity).toHaveValue("");
+
+    await actions.click(
+        stock.getByRole("button", { name: "Eggs", exact: true }),
+    );
+
+    expect([...unit.options].map((option) => option.value)).toEqual(["piece"]);
+});
+
+test("an old draft with litres of pasta needs correction", async () => {
+    const account = testUser();
+
+    saveDraft(account.id, {
+        ...newCriteria(),
+        budget: "30",
+        meals: ["breakfast", "lunch", "dinner"],
+        pantry: [{ id: 1, name: "pasta", quantity: "1", unit: "l" }],
+    });
+
+    const { actions } = renderApp(<Planner />, { user: account });
+
+    await actions.click(
+        screen.getByRole("button", { name: "Food preferences" }),
+    );
+
+    const stock = within(
+        screen.getByRole("group", {
+            name: "Ingredient 1",
+            exact: true,
+        }),
+    );
+    const unit = stock.getByRole("combobox", { name: "Unit" });
+
+    expect(unit).toHaveValue("l");
+    expect(stock.getByRole("option", { name: /not suitable/ })).toBeDisabled();
+
+    await actions.click(
+        screen.getByRole("button", { name: "Review your criteria" }),
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent("suitable unit");
+
+    await actions.selectOptions(unit, "g");
+
+    expect(
+        stock.getByRole("textbox", { name: "Available quantity" }),
+    ).toHaveValue("");
 });
