@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import { Link, Routes, Route } from "react-router";
 import { useTranslation } from "react-i18next";
 import ThemeSwitcher from "./components/ThemeSwitcher";
