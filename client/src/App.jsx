@@ -5,6 +5,7 @@ import ErrorMessage from "./components/ErrorMessage";
 import { useAuth } from "./auth/useAuth";
 import RequireAuth from "./auth/RequireAuth";
 import LanguageSwitcher from "./components/LanguageSwitcher";
+import Planner from "./features/planner/Planner";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
@@ -56,7 +57,7 @@ export default function App() {
                     <Route path="/login" element={<Login />} />
 
                     <Route element={<RequireAuth />}>
-                        {/* Rute koje zahtijevaju prijavu idu ovdje. */}
+                        <Route path="/plan" element={<Planner />} />
                     </Route>
 
                     <Route path="*" element={<NotFound />} />

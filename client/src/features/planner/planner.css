@@ -1,0 +1,285 @@
+.planner-page > a {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+}
+
+.planner-progress {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    padding: 0;
+    margin: 0 0 2rem;
+}
+
+.planner-progress li {
+    color: var(--muted);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.planner-progress li[aria-current] {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.planner-progress li span {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+}
+
+.planner-progress li[aria-current] span {
+    background: var(--leaf);
+    color: var(--on-leaf);
+    border-color: var(--leaf);
+}
+
+.planner-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 2rem;
+}
+
+.planner-viewport {
+    overflow: clip;
+    padding: 8px;
+    margin: -8px;
+}
+
+.planner-panel {
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    animation: planner-enter-forward 130ms ease-out;
+}
+
+.planner-panel[data-direction="backward"] {
+    animation-name: planner-enter-backward;
+}
+
+.planner-panel h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+}
+
+.planner-panel h2 {
+    margin: 1rem 0 0.25rem;
+    font-size: 1.2rem;
+}
+
+.planner-panel form {
+    gap: 1.25rem;
+}
+
+.planner-panel fieldset {
+    min-width: 0;
+}
+
+.planner-panel legend {
+    font-weight: 600;
+    margin-bottom: 0.65rem;
+    font-size: 0.9rem;
+}
+
+.planner-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.planner-panel .planner-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-height: 48px;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+}
+
+.planner-choice:has(input:checked) {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+    background: var(--surface-dim);
+}
+
+.planner-choice input {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    accent-color: var(--leaf);
+    flex-shrink: 0;
+}
+
+.planner-number-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.planner-panel select {
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--ink);
+    background: var(--paper);
+}
+
+.planner-panel [aria-invalid="true"] {
+    border-color: var(--plum);
+}
+
+.planner-note {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+.planner-pantry-row {
+    border-top: 1px dashed var(--line);
+    padding-top: 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 0.75rem;
+}
+
+.planner-pantry-row button {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.planner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--line);
+}
+
+.planner-actions .button-primary {
+    margin-left: auto;
+}
+
+.planner-receipt {
+    position: sticky;
+    top: 1.5rem;
+}
+
+.planner-receipt .planner-note {
+    margin-top: 1rem;
+}
+
+.planner-receipt dd {
+    overflow-wrap: anywhere;
+}
+
+.planner-review-block {
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.planner-review-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.planner-review-heading h2 {
+    margin: 0;
+}
+
+.planner-summary {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.planner-summary > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.planner-summary dd {
+    text-align: right;
+}
+
+.planner-panel ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+}
+
+.planner-panel .notice p {
+    margin-bottom: 0.25rem;
+}
+
+@keyframes planner-enter-forward {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes planner-enter-backward {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@media (max-width: 900px) {
+    .planner-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .planner-receipt {
+        position: static;
+    }
+}
+
+@media (max-width: 500px) {
+    .planner-number-grid,
+    .planner-pantry-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .planner-progress {
+        gap: 0.65rem;
+    }
+
+    .planner-progress li {
+        font-size: 0.7rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .planner-panel {
+        animation: none;
+    }
+}
