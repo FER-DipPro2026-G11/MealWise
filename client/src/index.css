@@ -606,3 +606,36 @@ button:not(.button-primary):hover {
         scroll-behavior: auto !important;
     }
 }
+
+/* Price pages (pages/Prices.jsx, pages/PriceMap.jsx): plain tables and a map */
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.data-table {
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.data-table th,
+.data-table td {
+    border: 1px solid var(--line);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.store-map {
+    height: 70vh;
+    min-height: 320px;
+    border: 1px solid var(--line);
+}
+
+.map-legend span {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+}

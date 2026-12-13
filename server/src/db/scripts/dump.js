@@ -11,7 +11,8 @@ const DUMPS_DIR = fileURLToPath(new URL("../dumps/", import.meta.url));
 
 const client = await pool.connect();
 try {
-    const { sql, rowCounts, warnings } = await createDump(client);
+    const { sql, rowCounts, skippedTables, warnings } =
+        await createDump(client);
 
     await fs.mkdir(DUMPS_DIR, { recursive: true });
     const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
@@ -20,6 +21,11 @@ try {
 
     for (const [table, count] of rowCounts) {
         console.log(`  ${table}: ${count} rows`);
+    }
+    for (const table of skippedTables) {
+        console.log(
+            `  ${table}: rows not dumped (the price import refills it)`,
+        );
     }
     for (const warning of warnings) console.warn(`  WARNING: ${warning}`);
     console.log(`Dump written to ${file}`);

@@ -36,3 +36,15 @@ export const signInRateLimit = rateLimit({
     standardHeaders: "draft-8",
     legacyHeaders: false,
 });
+
+// The public price API: anyone can query it, and each search reads a lot of
+// the (small, shared) database. Loose enough for people browsing and the
+// store map refreshing itself, not for scraping everything quickly.
+export const priceApiRateLimit = rateLimit({
+    windowMs: 15 * MINUTE,
+    limit: 1000,
+    keyGenerator: ipKey,
+    message: limitMessage("TOO_MANY_REQUESTS", "Too many requests"),
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+});

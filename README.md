@@ -28,6 +28,27 @@ baza postavljena iz drugačijeg `schema.sql`/`seed.sql` (tada pokrenite
 `npm run db:reset`). `npm run db:dump` i `npm run db:restore` spremaju i vraćaju
 cijelu bazu.
 
+Cijene
+
+Server preuzima cijene s [api.cijene.dev](https://api.cijene.dev) (dnevna ZIP
+arhiva s cjenicima trgovačkih lanaca) ako je `PRICE_UPDATES_ENABLED=true`.
+Provjerava svakih 30 minuta postoji li novija arhiva i uvozi samo lance iz
+`PRICE_CHAINS` i samo poslovnice u županijama iz `PRICE_REGIONS` (primjer je u
+`.env.example`). Svaki lanac uvozi se u svojoj transakciji: ako uvoz jednog ne
+uspije, ostaju njegove prethodne cijene, a sljedeća provjera ga pokušava ponovno.
+Uvoz radi samo jedan server po bazi, pa `PRICE_UPDATES_ENABLED=true` postavite
+samo na jednom (npr. na Renderu, a ne lokalno uz istu bazu).
+
+- Proizvodi s istim barkodom (EAN) u više lanaca su jedan proizvod; podaci koji
+  nekom lancu nedostaju (marka, količina, kategorija) uzimaju se iz drugih lanaca.
+  Proizvodi koje neki lanac svrstava u neprehrambene se ne uvoze.
+- Adrese poslovnica geokodiraju se preko OpenStreetMap Nominatima (najviše jedan
+  upit u sekundi), pa prvi uvoz traje oko sat vremena. Lokacije se čuvaju u
+  `store_locations` i ne geokodiraju se ponovno.
+- `npm run db:dump` ne sprema retke tablica koje uvoz ponovno puni (`stores`,
+  `products`, `prices`, `price_chain_imports`), ali sprema `store_locations`.
+  `npm run db:reset` briše i lokacije, pa se nakon njega sve ponovno geokodira.
+
 Prijava putem Googlea
 
 Google je jedini način prijave i registracije. U Google Auth Platformu izradite OAuth klijent vrste **Web application**.
