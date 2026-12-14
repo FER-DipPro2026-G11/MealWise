@@ -152,6 +152,7 @@ test("products are listed by name, with their prices in each chain", async () =>
 
 test("search finds words in the name, brand or barcode, however they're typed", async () => {
     assert.deepEqual(await names("q=cokolada"), ["ČOKOLADA MLIJEČNA 100g"]);
+    assert.deepEqual(await names("q=cokolaa"), ["ČOKOLADA MLIJEČNA 100g"]);
     assert.deepEqual(await names("q=MLIJECNA%20milka"), [
         "ČOKOLADA MLIJEČNA 100g",
     ]);

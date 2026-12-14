@@ -11,6 +11,7 @@ import { once } from "node:events";
 import { after, afterEach, before, beforeEach, mock } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { citext } from "@electric-sql/pglite/contrib/citext";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { OAuth2Client } from "google-auth-library";
 import { newGoogleNonce } from "../src/utils/google.js";
@@ -22,7 +23,7 @@ process.env.GOOGLE_CLIENT_ID = "our-client";
 process.env.APP_ORIGIN = ORIGIN;
 
 // citext is loaded only so the dump test can include an extension.
-const pglite = await PGlite.create({ extensions: { citext } });
+const pglite = await PGlite.create({ extensions: { citext, pg_trgm } });
 // The app talks to Postgres over a socket (through pg's pool), so PGlite
 // is served on a free port. Several connections, because pg replaces a
 // connection after a query error and the pool may hold a few at once.

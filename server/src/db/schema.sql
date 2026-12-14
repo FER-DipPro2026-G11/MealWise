@@ -1,6 +1,8 @@
 -- The whole database schema. There are no migrations: after changing this
 -- file (or seed.sql), run `npm run db:reset` to recreate the database.
 
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     google_sub TEXT NOT NULL UNIQUE, -- Google's id for the account; how users sign in
@@ -79,6 +81,8 @@ CREATE TABLE products (
     -- (so "cokolada" finds "ČOKOLADA"); see searchText in prices/normalize.js
     search_text TEXT NOT NULL
 );
+CREATE INDEX products_search_text_trgm_idx
+    ON products USING GIN (search_text gin_trgm_ops);
 
 -- The import updates only prices that changed, so the table and its indexes
 -- don't grow with every day's archive. Store first in the key: the import

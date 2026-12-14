@@ -39,11 +39,8 @@ const SORTS = {
 };
 export const PRODUCT_SORTS = Object.keys(SORTS);
 
-// LIKE treats % and _ as wildcards, and \ escapes them.
-const escapeLike = (text) => text.replace(/[\\%_]/g, "\\$&");
-
 // Products sold in some imported store, filtered:
-//   words: each must be in products.search_text (searchText form)
+//   words: each must be trigram-similar to a word in products.search_text
 //   chains: only prices in these chains count (null: all)
 //   minCents, maxCents: the lowest price must be within (null: no limit)
 //   food: "known" (a chain says food), "unknown" (unclassified), null: both
@@ -65,9 +62,7 @@ export async function searchProducts({
         params.push(value);
         return `$${params.length}`;
     };
-    const where = words.map(
-        (word) => `p.search_text LIKE ${param(`%${escapeLike(word)}%`)}`,
-    );
+    const where = words.map((word) => `${param(word)} <% p.search_text`);
     if (minCents !== null)
         where.push(`r."minPriceCents" >= ${param(minCents)}`);
     if (maxCents !== null)
