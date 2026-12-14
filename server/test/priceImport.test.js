@@ -833,3 +833,60 @@ test("nothing is imported while there's no archive, or it isn't downloadable yet
     });
     assert.deepEqual(await query("SELECT * FROM price_chain_imports"), []);
 });
+
+// --- One server at a time --------------------------------------------------
+
+// Sessions holding the price update lock (withPriceUpdateLock).
+const priceUpdateLocks = () =>
+    query(
+        `SELECT pid FROM pg_locks
+         WHERE locktype = 'advisory' AND objid = 7315003 AND granted`,
+    );
+
+test("a check does nothing while another server is checking", async () => {
+    await publish({ konzum: {} });
+    let fetched = false;
+    const prices = createPriceUpdater({
+        chains: ["konzum"],
+        regions: ["HR-21"],
+        geocode: fakeGeocoder().geocode,
+        api: {
+            ...api,
+            fetchLatestArchive: async () => {
+                fetched = true;
+                return api.latest;
+            },
+        },
+        downloadDir: path.join(tmpDir, "downloads"),
+        lock: async () => ({ ran: false }),
+    });
+    assert.deepEqual(await prices.check(), { status: "busy", date: null });
+    assert.equal(fetched, false);
+    assert.deepEqual(await query("SELECT * FROM price_chain_imports"), []);
+});
+
+test("a check holds the lock between servers while it runs, and lets it go", async () => {
+    await publish({ konzum: {} });
+    let locksDuringCheck;
+    const prices = (fetchLatestArchive) =>
+        createPriceUpdater({
+            chains: ["konzum"],
+            regions: ["HR-21"],
+            geocode: fakeGeocoder().geocode,
+            api: { ...api, fetchLatestArchive },
+            downloadDir: path.join(tmpDir, "downloads"),
+        });
+
+    await prices(async () => {
+        locksDuringCheck = await priceUpdateLocks();
+        return api.latest;
+    }).check();
+    assert.equal(locksDuringCheck.length, 1);
+    assert.deepEqual(await priceUpdateLocks(), []);
+
+    const failing = prices(async () => {
+        throw new Error("API down");
+    });
+    await assert.rejects(failing.check(), /API down/);
+    assert.deepEqual(await priceUpdateLocks(), []);
+});

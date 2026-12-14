@@ -6,6 +6,8 @@ const CHECK_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 const list = (chains) => chains.join(", ");
 
 const RESULT_MESSAGES = {
+    busy: () =>
+        "Another server using the database is updating prices, skipping this check",
     "no-archives": () => "No archives listed by the API",
     "up-to-date": ({ date }) => `Up to date (archive ${date})`,
     "not-ready": ({ date }) =>

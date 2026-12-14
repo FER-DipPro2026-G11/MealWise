@@ -29,6 +29,56 @@ export async function inTransaction(fn) {
     }
 }
 
+// --- Only one server at a time -----------------------------------------------
+
+// Arbitrary constant (as SETUP_LOCK_ID in db/setup.js): the advisory lock of
+// price updates.
+const PRICE_UPDATE_LOCK_ID = 7_315_003;
+
+// Runs fn() while holding the price update lock, so servers sharing the
+// database (say, the deployed one and one run locally) never import at the
+// same time: their imports would wait on each other's rows and deadlock.
+// Returns { ran: true, result } with fn's result, or { ran: false } without
+// running it if another server holds the lock. The lock belongs to one pool
+// connection, kept for as long as fn runs; Postgres drops it by itself if
+// that connection or the server goes away.
+export async function withPriceUpdateLock(fn) {
+    const client = await pool.connect();
+    // A connection lost while held doesn't come back through a query: without
+    // a listener its error would crash the server.
+    let broken = false;
+    const onError = () => {
+        broken = true;
+    };
+    client.on("error", onError);
+    const lockQuery = async (fnName) => {
+        try {
+            const { rows } = await client.query(
+                `SELECT ${fnName}($1) AS done`,
+                [PRICE_UPDATE_LOCK_ID],
+            );
+            return rows[0].done;
+        } catch (err) {
+            broken = true;
+            throw err;
+        }
+    };
+    try {
+        if (!(await lockQuery("pg_try_advisory_lock"))) return { ran: false };
+        try {
+            return { ran: true, result: await fn() };
+        } finally {
+            // If unlocking fails, closing the connection (below) unlocks.
+            if (!broken) {
+                await lockQuery("pg_advisory_unlock").catch(() => {});
+            }
+        }
+    } finally {
+        client.off("error", onError);
+        client.release(broken);
+    }
+}
+
 // --- Import state ---------------------------------------------------------
 
 // Imported chains: Map of chain -> { archiveDate ("YYYY-MM-DD"),

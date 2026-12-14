@@ -9,6 +9,7 @@ import {
     deleteUnsoldProducts,
     getChainImports,
     vacuumPriceTables,
+    withPriceUpdateLock,
 } from "../repositories/priceRepository.js";
 
 // Downloaded archives go here. An archive stays until all chains are imported
@@ -46,14 +47,16 @@ function isDue(imported, latest, regions) {
 
 // Keeps the database's prices up to date with api.cijene.dev for the
 // chains and regions of the price settings (config.js). geocode: from
-// geocoder.js. api and downloadDir replace the network and the download
-// folder in tests. Returns { check }, see below.
+// geocoder.js. api, downloadDir and lock replace the network, the download
+// folder and the lock between servers (withPriceUpdateLock) in tests.
+// Returns { check }, see below.
 export function createPriceUpdater({
     chains,
     regions,
     geocode,
     api = { fetchLatestArchive, downloadArchive },
     downloadDir = DOWNLOAD_DIR,
+    lock = withPriceUpdateLock,
 }) {
     const emptyDownloadDir = () =>
         fs.rm(downloadDir, { recursive: true, force: true });
@@ -62,8 +65,11 @@ export function createPriceUpdater({
     // until a newer archive comes, instead of downloading this one again.
     let missing = { archiveId: null, chains: [] };
 
-    // Imports what's due from the newest archive. Returns { status, date }
+    // Imports what's due from the newest archive, unless another server
+    // using the same database is checking right now. Returns { status, date }
     // (date: the newest archive's), where status is:
+    //   "busy"        - another server is checking; this one did nothing
+    //                   (date: null)
     //   "no-archives" - the API lists no archives at all
     //   "up-to-date"  - every configured chain is imported from the newest
     //   "not-ready"   - the newest archive is listed but can't be downloaded yet
@@ -73,6 +79,12 @@ export function createPriceUpdater({
     // Chains no longer configured are deleted first. Throws on network, API or
     // database errors outside a chain's import; the next check tries again.
     async function check() {
+        const { ran, result } = await lock(importLatest);
+        return ran ? result : { status: "busy", date: null };
+    }
+
+    // check() itself, once no other server is checking.
+    async function importLatest() {
         const latest = await api.fetchLatestArchive();
         if (!latest) return { status: "no-archives", date: null };
 
