@@ -349,9 +349,106 @@ button:not(.button-primary):hover {
     border-left: 3px solid var(--plum);
 }
 
+.notice-info,
 .notice-loading {
     background: var(--surface-dim);
     color: var(--muted);
+}
+
+.notice-success {
+    color: var(--leaf);
+    background: var(--surface-dim);
+    border-left: 3px solid var(--leaf);
+}
+
+.button-danger,
+button.button-danger {
+    color: var(--plum);
+    border-color: var(--plum);
+}
+
+button.button-danger:hover {
+    background: var(--notice-bg);
+}
+
+.auth-switch {
+    margin: 1.25rem 0 0;
+    font-size: 0.875rem;
+}
+
+.auth-card .google-auth {
+    margin-top: 1.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--line);
+}
+
+.auth-note {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+}
+
+.header-account {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.header-account:hover span {
+    text-decoration: underline;
+}
+
+.profile-page {
+    max-width: 720px;
+}
+
+.profile-page > h1 {
+    margin: 0 0 1.5rem;
+}
+
+.profile-section {
+    margin-top: 3rem;
+}
+
+.profile-section > h2 {
+    margin: 0 0 0.75rem;
+}
+
+.sign-in-method {
+    padding: 1.25rem 0;
+    border-top: 1px dashed var(--line);
+}
+
+.sign-in-method > h3 {
+    font-size: 1.1rem;
+    margin: 0 0 0.5rem;
+}
+
+.sign-in-method-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.sign-in-method .google-auth {
+    margin-top: 0.5rem;
+}
+
+.action-form {
+    max-width: 420px;
+}
+
+.action-form p {
+    margin: 0;
+}
+
+.danger-zone {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--plum);
 }
 
 .connection-notice {

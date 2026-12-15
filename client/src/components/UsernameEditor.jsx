@@ -4,36 +4,19 @@ import { useTranslation } from "react-i18next";
 import { CURRENT_USER_KEY } from "../api/auth";
 import { updateUsername } from "../api/users";
 import { useAuth } from "../auth/useAuth";
+import {
+    INVALID_USERNAME,
+    USERNAME_MAX_LENGTH,
+    USERNAME_MIN_LENGTH,
+    cleanUsername,
+    isValidUsername,
+} from "../auth/credentials";
 import ErrorMessage from "./ErrorMessage";
 
-// Keep in sync with server/src/utils/credentials.js.
-const USERNAME_MIN_LENGTH = 3;
-const USERNAME_MAX_LENGTH = 30;
-const USERNAME_PATTERN = /^[A-Za-z0-9_ČĆĐŠŽčćđšž]+$/;
-
-// The same error the server sends for a name that breaks the rules.
-const INVALID_USERNAME = {
-    code: "INVALID_USERNAME",
-    params: { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH },
-};
-
-// The name as the server stores it: no spaces around it, and letters like
-// "č" as one character however they were typed (server's cleanText).
-function cleanUsername(value) {
-    return value.trim().normalize("NFC");
-}
-
-function isValidUsername(username) {
-    return (
-        username.length >= USERNAME_MIN_LENGTH &&
-        username.length <= USERNAME_MAX_LENGTH &&
-        USERNAME_PATTERN.test(username)
-    );
-}
-
-// Shows the logged-in user's username with a button to change it. New users
-// start with a random one ("user" and digits), so this is where they pick
-// their own.
+// Shows the logged-in user's username with a button to change it. New
+// Google users start with a random one ("user" and digits), so this is
+// where they pick their own. It's also what they sign in with, if they
+// have a password.
 export default function UsernameEditor() {
     const { t } = useTranslation();
     const { user } = useAuth();

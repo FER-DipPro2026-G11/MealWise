@@ -1,16 +1,41 @@
 import express from "express";
-import { SESSION_COOKIE, sessionCookieOptions } from "../middleware/auth.js";
-import { signInRateLimit } from "../middleware/rateLimit.js";
 import {
+    SESSION_COOKIE,
+    requireAppOrigin,
+    requireAuth,
+    requireCurrentPassword,
+    requireSignedOut,
+    sessionCookieOptions,
+} from "../middleware/auth.js";
+import {
+    passwordCheckRateLimit,
+    registerRateLimit,
+    signInRateLimit,
+    usernameSignInRateLimit,
+} from "../middleware/rateLimit.js";
+import {
+    CHECK_VIOLATION,
+    UNIQUE_VIOLATION,
     createGoogleUser,
+    createPasswordUser,
     findGoogleUser,
+    findUserByUsername,
+    linkGoogle,
+    setPasswordHash,
+    unlinkGoogle,
 } from "../repositories/userRepository.js";
 import {
     createSession,
     deleteExpiredSessions,
+    deleteOtherSessions,
     deleteSession,
 } from "../repositories/sessionRepository.js";
-import { randomUsername } from "../utils/credentials.js";
+import {
+    cleanText,
+    isValidUsername,
+    randomUsername,
+    sendInvalidUsername,
+} from "../utils/credentials.js";
 import {
     googleConfig,
     GOOGLE_NONCE_COOKIE,
@@ -21,14 +46,30 @@ import {
     validGoogleNonce,
     verifyGoogleCredential,
 } from "../utils/google.js";
+import {
+    PASSWORD_MAX_LENGTH,
+    cleanPassword,
+    hashPassword,
+    isValidPassword,
+    sendInvalidPassword,
+    verifyNoPassword,
+    verifyPassword,
+} from "../utils/password.js";
 import { sendError } from "../utils/apiError.js";
 import { toPublicUser } from "../utils/user.js";
 
-// Signing in and signing up both go through Google: the browser gets an ID
-// token from Google's button and sends it here. Both work the same way: a
-// Google account seen for the first time gets a new user.
+// Signing in, up and out, and the ways a user signs in. A user has a
+// password, a linked Google account, or both (the database makes sure
+// there's always at least one):
+// - Signing up with a username and password makes a user without Google.
+// - Signing in with Google signs in the user of that Google account, or
+//   signs up a new one (with a random username) the first time.
+// - A signed-in user can link a Google account, set or change a password,
+//   and remove either one while they have the other.
 
 const router = express.Router();
+
+// --- Google ---------------------------------------------------------------
 
 router.use("/google", (req, res, next) => {
     res.set("Cache-Control", "no-store");
@@ -97,7 +138,7 @@ async function createUserWithRandomUsername(identity) {
                 username: randomUsername(),
             });
         } catch (err) {
-            if (err.code !== "23505" || attempt >= 5) throw err;
+            if (err.code !== UNIQUE_VIOLATION || attempt >= 5) throw err;
         }
     }
 }
@@ -107,33 +148,219 @@ async function createUserWithRandomUsername(identity) {
 router.post(
     "/google",
     signInRateLimit,
+    requireSignedOut,
     readGoogleIdentity,
     async (req, res) => {
-        if (req.user) {
-            return sendError(
-                res,
-                409,
-                "GOOGLE_ALREADY_SIGNED_IN",
-                "Already signed in",
-            );
-        }
-
         const identity = req.googleIdentity;
         const user =
             (await findGoogleUser(identity)) ??
             (await createUserWithRandomUsername(identity)) ??
             (await findGoogleUser(identity));
 
-        await deleteExpiredSessions();
-        const { token, expiresAt } = await createSession(user.id);
-        res.cookie(SESSION_COOKIE, token, {
-            ...sessionCookieOptions(req),
-            expires: expiresAt,
-        });
+        await startSession(req, res, user);
         res.clearCookie(GOOGLE_NONCE_COOKIE, googleNonceCookieOptions(req));
         res.json({ user: toPublicUser(user) });
     },
 );
+
+// Body: { credential, nonce }, as for signing in with Google. Links that
+// Google account to the signed-in user, who can then sign in with it.
+// Responds with { user }.
+router.post(
+    "/google/link",
+    signInRateLimit,
+    requireAuth,
+    readGoogleIdentity,
+    async (req, res) => {
+        let user;
+        try {
+            user = await linkGoogle(req.user.id, req.googleIdentity);
+        } catch (err) {
+            if (err.code !== UNIQUE_VIOLATION) throw err;
+            return sendError(
+                res,
+                409,
+                "GOOGLE_ACCOUNT_IN_USE",
+                "This Google account belongs to another user",
+            );
+        }
+        if (!user) {
+            return sendError(
+                res,
+                409,
+                "GOOGLE_ALREADY_LINKED",
+                "A Google account is already linked",
+            );
+        }
+        res.clearCookie(GOOGLE_NONCE_COOKIE, googleNonceCookieOptions(req));
+        res.json({ user: toPublicUser(user) });
+    },
+);
+
+// Body: { currentPassword }. Unlinks the user's Google account; only for
+// users with a password, who then sign in with it. Responds with { user }.
+router.delete(
+    "/google/link",
+    requireAuth,
+    passwordCheckRateLimit,
+    requireCurrentPassword,
+    async (req, res) => {
+        if (req.user.googleEmail === null) {
+            return res.json({ user: toPublicUser(req.user) });
+        }
+        if (!req.user.hasPassword) return sendLastSignInMethod(res);
+        let user;
+        try {
+            user = await unlinkGoogle(req.user.id);
+        } catch (err) {
+            if (err.code !== CHECK_VIOLATION) throw err;
+            return sendLastSignInMethod(res);
+        }
+        res.json({ user: toPublicUser(user) });
+    },
+);
+
+// --- Username and password ------------------------------------------------
+
+// Body: { username, password }. Creates a user who signs in with these, and
+// signs them in. Responds with { user }.
+router.post(
+    "/register",
+    signInRateLimit,
+    requireAppOrigin,
+    requireSignedOut,
+    registerRateLimit,
+    async (req, res) => {
+        const username = cleanText(req.body?.username);
+        const password = cleanPassword(req.body?.password);
+        if (!isValidUsername(username)) return sendInvalidUsername(res);
+        if (!isValidPassword(password)) return sendInvalidPassword(res);
+
+        let user;
+        try {
+            user = await createPasswordUser({
+                username,
+                passwordHash: await hashPassword(password),
+            });
+        } catch (err) {
+            if (err.code !== UNIQUE_VIOLATION) throw err;
+            return sendError(
+                res,
+                409,
+                "USERNAME_TAKEN",
+                "Username is already taken",
+            );
+        }
+
+        await startSession(req, res, user);
+        res.status(201).json({ user: toPublicUser(user) });
+    },
+);
+
+// Body: { username, password }. The username in any case. Responds with
+// { user }. A wrong username and a wrong password get the same answer, in
+// the same time.
+router.post(
+    "/login",
+    signInRateLimit,
+    requireAppOrigin,
+    requireSignedOut,
+    usernameSignInRateLimit,
+    async (req, res) => {
+        const username = cleanText(req.body?.username);
+        const password = cleanPassword(req.body?.password);
+        const found = username ? await findUserByUsername(username) : null;
+
+        let correct = false;
+        if (password.length > PASSWORD_MAX_LENGTH) {
+            correct = false; // longer than any password; not worth hashing
+        } else if (found?.passwordHash) {
+            correct = await verifyPassword(password, found.passwordHash);
+        } else {
+            await verifyNoPassword(password);
+        }
+        if (!correct) {
+            return sendError(
+                res,
+                401,
+                "WRONG_CREDENTIALS",
+                "Wrong username or password",
+            );
+        }
+
+        await startSession(req, res, found);
+        res.json({ user: toPublicUser(found) });
+    },
+);
+
+// Body: { currentPassword, newPassword }. Sets the user's password, or
+// changes it: then currentPassword must be the one they have, and all
+// their other sessions end (in case someone else knew the old one).
+// Responds with { user }.
+router.put(
+    "/password",
+    requireAuth,
+    passwordCheckRateLimit,
+    requireCurrentPassword,
+    async (req, res) => {
+        const password = cleanPassword(req.body?.newPassword);
+        if (!isValidPassword(password)) return sendInvalidPassword(res);
+
+        const user = await setPasswordHash(
+            req.user.id,
+            await hashPassword(password),
+        );
+        if (req.user.hasPassword) {
+            await deleteOtherSessions(req.user.id, req.cookies[SESSION_COOKIE]);
+        }
+        res.json({ user: toPublicUser(user) });
+    },
+);
+
+// Body: { currentPassword }. Removes the user's password; only for users
+// with a linked Google account, who then sign in with Google. Responds with
+// { user }.
+router.delete(
+    "/password",
+    requireAuth,
+    passwordCheckRateLimit,
+    requireCurrentPassword,
+    async (req, res) => {
+        if (!req.user.hasPassword) {
+            return res.json({ user: toPublicUser(req.user) });
+        }
+        if (req.user.googleEmail === null) return sendLastSignInMethod(res);
+        let user;
+        try {
+            user = await setPasswordHash(req.user.id, null);
+        } catch (err) {
+            if (err.code !== CHECK_VIOLATION) throw err;
+            return sendLastSignInMethod(res);
+        }
+        res.json({ user: toPublicUser(user) });
+    },
+);
+
+function sendLastSignInMethod(res) {
+    return sendError(
+        res,
+        409,
+        "LAST_SIGN_IN_METHOD",
+        "The only way left to sign in can't be removed",
+    );
+}
+
+// --- Sessions -------------------------------------------------------------
+
+// Signs the user in: a new session, in a cookie.
+async function startSession(req, res, user) {
+    await deleteExpiredSessions();
+    const { token, expiresAt } = await createSession(user.id);
+    res.cookie(SESSION_COOKIE, token, {
+        ...sessionCookieOptions(req),
+        expires: expiresAt,
+    });
+}
 
 router.post("/logout", async (req, res) => {
     const token = req.cookies[SESSION_COOKIE];

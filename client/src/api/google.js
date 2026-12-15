@@ -31,6 +31,14 @@ export function fetchGoogleConfig() {
     return configRequest;
 }
 
-export function signInGoogle(body) {
-    return api("/auth/google", { method: "POST", body });
+// Both take { credential, nonce } and return the user: signed in (or up),
+// or with the Google account linked.
+export async function signInGoogle(body) {
+    const { user } = await api("/auth/google", { method: "POST", body });
+    return user;
+}
+
+export async function linkGoogle(body) {
+    const { user } = await api("/auth/google/link", { method: "POST", body });
+    return user;
 }

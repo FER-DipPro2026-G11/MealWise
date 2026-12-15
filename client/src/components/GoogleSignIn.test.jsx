@@ -8,7 +8,13 @@ import { renderApp, testUser } from "../test/render";
 import { apiError, handle, HttpResponse } from "../test/server";
 import GoogleSignIn from "./GoogleSignIn";
 
-const renderSignIn = () => renderApp(<GoogleSignIn />, { user: null });
+const renderSignIn = () =>
+    renderApp(
+        <GoogleSignIn title="Continue with Google" text="signin_with" />,
+        {
+            user: null,
+        },
+    );
 
 test("Google is set up with our client ID and the server's nonce", async () => {
     const google = fakeGoogle();
@@ -20,6 +26,10 @@ test("Google is set up with our client ID and the server's nonce", async () => {
         auto_select: false,
     });
     expect(google.id.renderButton).toHaveBeenCalled();
+    expect(google.id.renderButton.mock.lastCall[1].text).toBe("signin_with");
+    expect(
+        screen.getByRole("heading", { name: "Continue with Google" }),
+    ).toBeInTheDocument();
 });
 
 test("choosing a Google account sends its credential and signs the user in", async () => {

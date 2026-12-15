@@ -26,8 +26,9 @@ test("a signed-in user can change their username", async () => {
     assert.deepEqual(result.body.user, {
         id: user.id,
         username: "Ana_č",
-        email: user.email,
         avatarUrl: null,
+        hasPassword: false,
+        googleEmail: user.googleEmail,
     });
     assert.equal(await storedUsername(user.id), "Ana_č");
 });

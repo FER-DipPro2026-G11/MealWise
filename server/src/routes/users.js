@@ -1,15 +1,22 @@
 import express from "express";
-import { requireAuth } from "../middleware/auth.js";
 import {
+    SESSION_COOKIE,
+    requireAuth,
+    requireCurrentPassword,
+    sessionCookieOptions,
+} from "../middleware/auth.js";
+import { passwordCheckRateLimit } from "../middleware/rateLimit.js";
+import {
+    UNIQUE_VIOLATION,
+    deleteUser,
     findAvatar,
     setAvatar,
     setUsername,
 } from "../repositories/userRepository.js";
 import {
-    USERNAME_MAX_LENGTH,
-    USERNAME_MIN_LENGTH,
     cleanText,
     isValidUsername,
+    sendInvalidUsername,
 } from "../utils/credentials.js";
 import {
     ImageError,
@@ -30,21 +37,13 @@ router.get("/me", requireAuth, (req, res) => {
 // Body: { username }. Responds with the updated user.
 router.patch("/me", requireAuth, async (req, res) => {
     const username = cleanText(req.body?.username);
-    if (!isValidUsername(username)) {
-        return sendError(
-            res,
-            400,
-            "INVALID_USERNAME",
-            `Username must be ${USERNAME_MIN_LENGTH}-${USERNAME_MAX_LENGTH} characters: English or Croatian letters, numbers and underscores`,
-            { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH },
-        );
-    }
+    if (!isValidUsername(username)) return sendInvalidUsername(res);
 
     let user;
     try {
         user = await setUsername(req.user.id, username);
     } catch (err) {
-        if (err.code === "23505") {
+        if (err.code === UNIQUE_VIOLATION) {
             return sendError(
                 res,
                 409,
@@ -56,6 +55,20 @@ router.patch("/me", requireAuth, async (req, res) => {
     }
     res.json({ user: toPublicUser(user) });
 });
+
+// Body: { currentPassword }, needed if the user has a password. Deletes the
+// user with everything of theirs, and signs them out everywhere.
+router.delete(
+    "/me",
+    requireAuth,
+    passwordCheckRateLimit,
+    requireCurrentPassword,
+    async (req, res) => {
+        await deleteUser(req.user.id);
+        res.clearCookie(SESSION_COOKIE, sessionCookieOptions(req));
+        res.status(204).end();
+    },
+);
 
 // The request body is the image file itself (not JSON or a form), with any
 // Content-Type: the real format is detected from the file's contents.

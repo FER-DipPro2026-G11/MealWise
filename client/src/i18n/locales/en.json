@@ -39,14 +39,38 @@
     "home": {
         "signIn": "Sign in",
         "welcomeTitle": "A little planning. More choice.",
-        "welcomeDescription": "MealWise brings your budget, food preferences and ingredients together to help you plan your meals and shopping."
+        "welcomeDescription": "MealWise brings your budget, food preferences and ingredients together to help you plan your meals and shopping.",
+        "register": "Create an account"
     },
     "login": {
         "title": "Sign in",
-        "description": "Sign in or create your MealWise account with Google."
+        "description": "Sign in with your username and password, or with Google.",
+        "submit": "Sign in",
+        "submitting": "Signing in...",
+        "noAccount": "No account yet?",
+        "registerLink": "Create one",
+        "googleTitle": "Or continue with Google",
+        "googleNote": "A Google account used here for the first time gets a new MealWise account. To sign in to the account you already have with Google, sign in with your password and link Google on your profile first."
+    },
+    "register": {
+        "title": "Create an account",
+        "description": "Choose a username and a password. No email needed.",
+        "recoveryNote": "We don't ask for your email, so a forgotten password can't be reset. To have another way in, link a Google account on your profile.",
+        "submit": "Create account",
+        "submitting": "Creating account...",
+        "hasAccount": "Already have an account?",
+        "loginLink": "Sign in",
+        "googleTitle": "Or sign up with Google"
+    },
+    "credentials": {
+        "username": "Username",
+        "password": "Password",
+        "passwordHint": "{{min}}-{{max}} characters",
+        "repeatPassword": "Repeat password",
+        "currentPassword": "Current password",
+        "newPassword": "New password"
     },
     "google": {
-        "title": "Continue with Google",
         "preparing": "Preparing Google sign-in...",
         "verifying": "Verifying your Google account...",
         "restart": "Restart Google sign-in"
@@ -58,6 +82,37 @@
         "changeUsername": "Change username",
         "logout": "Log out"
     },
+    "signInMethods": {
+        "title": "Ways to sign in",
+        "description": "Sign in with your username and password, with Google, or with either. You can remove one while you have the other.",
+        "google": "Google",
+        "googleLinked": "Linked to {{email}}. You can sign in with this Google account.",
+        "googleNotLinked": "No Google account linked.",
+        "linkGoogle": "Link a Google account",
+        "linkGoogleNote": "Then you can sign in with Google too. A Google account that already has its own MealWise account can't be linked.",
+        "unlinkGoogle": "Unlink Google",
+        "unlinkGoogleNote": "After this you sign in with your username and password only. You can link Google again later.",
+        "confirmUnlinkGoogle": "Unlink",
+        "unlinkGoogleNeedsPassword": "To unlink Google, first set a password, so you can still sign in.",
+        "password": "Password",
+        "passwordSet": "You can sign in with your username ({{username}}) and password.",
+        "noPassword": "No password set.",
+        "setPassword": "Set a password",
+        "changePassword": "Change password",
+        "passwordSetDone": "Password set. You can now sign in with your username and password too.",
+        "passwordChanged": "Password changed. You've been signed out on other devices.",
+        "removePassword": "Remove password",
+        "removePasswordNote": "After this you sign in with Google only. You can set a password again later.",
+        "confirmRemovePassword": "Remove",
+        "removePasswordNeedsGoogle": "To remove the password, first link a Google account, so you can still sign in."
+    },
+    "deleteAccount": {
+        "title": "Delete account",
+        "description": "Deletes your account and everything in it, for good. This can't be undone.",
+        "start": "Delete account",
+        "typeUsername": "To confirm, type your username: {{username}}",
+        "confirm": "Delete my account for good"
+    },
     "avatar": {
         "alt": "Profile picture",
         "upload": "Upload picture",
@@ -68,7 +123,9 @@
     "nav": {
         "label": "Main",
         "prices": "Prices",
-        "map": "Store map"
+        "map": "Store map",
+        "signIn": "Sign in",
+        "profile": "Your profile ({{username}})"
     },
     "prices": {
         "title": "Prices",
@@ -112,7 +169,7 @@
         "description": "Every geocoded store address. The import geocodes about one new address a second, so during the first import new points keep appearing; this page refreshes every minute.",
         "progress": "Addresses: {{total}} · looked up: {{lookedUp}} · on the map: {{withPoint}} · still waiting: {{waiting}}",
         "withStores": "Address with imported stores",
-        "withoutStores": "No imported stores (outside the regions, or the chain isn\u0027t imported yet)",
+        "withoutStores": "No imported stores (outside the regions, or the chain isn't imported yet)",
         "noStores": "No imported stores here."
     },
     "notFound": {
@@ -130,7 +187,7 @@
         "TOO_MANY_SIGN_IN_ATTEMPTS": "Too many sign-in attempts. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
         "IMAGE_TOO_LARGE": "The image is too large. The maximum is {{maxMb}} MB.",
         "IMAGE_DIMENSIONS_TOO_LARGE": "The image resolution is too high. The maximum is {{maxMegapixels}} megapixels.",
-        "INVALID_IMAGE": "This file isn\u0027t a supported image. Use JPEG, PNG, WebP, GIF or AVIF.",
+        "INVALID_IMAGE": "This file isn't a supported image. Use JPEG, PNG, WebP, GIF or AVIF.",
         "NOT_FOUND": "The requested resource was not found.",
         "INVALID_REQUEST": "Invalid request.",
         "SERVER_ERROR": "We could not complete your request. Please try again shortly.",
@@ -138,10 +195,21 @@
         "UNKNOWN": "Something went wrong.",
         "GOOGLE_RESTART": "This sign-in attempt expired or could not be confirmed. Restart Google sign-in.",
         "GOOGLE_INVALID_TOKEN": "Google sign-in could not be verified. Please restart and try again.",
-        "GOOGLE_ALREADY_SIGNED_IN": "You are already signed in. Log out before switching accounts.",
         "GOOGLE_CONFIG_FAILED": "Google sign-in is temporarily unavailable. Please try again.",
         "GOOGLE_SCRIPT_FAILED": "The Google sign-in button could not load. Check your connection or browser settings.",
-        "TOO_MANY_REQUESTS": "Too many requests. Try again in $t(time.minutes, {\"count\": {{minutes}} })."
+        "TOO_MANY_REQUESTS": "Too many requests. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
+        "INVALID_PASSWORD": "The password must be {{min}}-{{max}} characters long.",
+        "PASSWORD_MISMATCH": "The passwords don't match.",
+        "WRONG_CREDENTIALS": "Wrong username or password.",
+        "WRONG_PASSWORD": "The current password is wrong.",
+        "ALREADY_SIGNED_IN": "You're already signed in. Log out before switching accounts.",
+        "INVALID_ORIGIN": "This request was refused. Reload the page and try again.",
+        "GOOGLE_ACCOUNT_IN_USE": "This Google account already has its own MealWise account, so it can't be linked to this one. Pick another Google account, or delete that account first.",
+        "GOOGLE_ALREADY_LINKED": "A Google account is already linked.",
+        "LAST_SIGN_IN_METHOD": "This is your only way to sign in, so it can't be removed.",
+        "TOO_MANY_REGISTRATIONS": "Too many accounts created. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
+        "TOO_MANY_PASSWORD_ATTEMPTS": "Too many wrong passwords. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
+        "USERNAME_CONFIRMATION_MISMATCH": "That's not your username. Type it exactly to confirm."
     },
     "planner": {
         "open": "Plan my meals",

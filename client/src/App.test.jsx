@@ -18,9 +18,21 @@ test("on start, it shows it's connecting, then the page for whoever is signed in
         "Connecting to MealWise...",
     );
     expect(
-        await screen.findByRole("heading", { name: "Your account" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("ana")).toBeInTheDocument();
+        await screen.findByRole("link", { name: "Your profile (ana)" }),
+    ).toHaveAttribute("href", "/profile");
+    expect(
+        screen.queryByRole("link", { name: "Sign in" }),
+    ).not.toBeInTheDocument();
+});
+
+test("signed out, the header and the home page offer signing in and up", () => {
+    renderApp(<App />, { user: null });
+    const signIns = screen.getAllByRole("link", { name: "Sign in" });
+    expect(signIns).toHaveLength(2);
+    for (const link of signIns) expect(link).toHaveAttribute("href", "/login");
+    expect(
+        screen.getByRole("link", { name: "Create an account" }),
+    ).toHaveAttribute("href", "/register");
 });
 
 test("if the server can't be reached, it says so and can try again", async () => {
@@ -37,7 +49,7 @@ test("if the server can't be reached, it says so and can try again", async () =>
     await actions.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(
-        await screen.findByRole("heading", { name: "Your account" }),
+        await screen.findByRole("link", { name: /^Your profile/ }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
@@ -52,7 +64,12 @@ test("an unknown address shows a not-found page with a way home", async () => {
     ).toBeInTheDocument();
 
     await actions.click(screen.getByRole("link", { name: "Back to home" }));
-    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+    expect(
+        screen.getByRole("heading", {
+            level: 1,
+            name: "Good food. A budget that works.",
+        }),
+    ).toBeInTheDocument();
 });
 
 test("a skip link leads keyboard users straight to the content", () => {

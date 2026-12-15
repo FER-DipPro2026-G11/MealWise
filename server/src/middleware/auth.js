@@ -1,5 +1,8 @@
 import { findUserBySessionToken } from "../repositories/sessionRepository.js";
+import { findPasswordHash } from "../repositories/userRepository.js";
 import { sendError } from "../utils/apiError.js";
+import { googleConfig } from "../utils/google.js";
+import { cleanPassword, verifyPassword } from "../utils/password.js";
 
 export const SESSION_COOKIE = "session";
 
@@ -28,6 +31,49 @@ export async function loadUser(req, res, next) {
 export function requireAuth(req, res, next) {
     if (!req.user) {
         return sendError(res, 401, "NOT_AUTHENTICATED", "Not logged in");
+    }
+    next();
+}
+
+// Add to routes that need a logged-out visitor (signing in and up).
+export function requireSignedOut(req, res, next) {
+    if (req.user) {
+        return sendError(res, 409, "ALREADY_SIGNED_IN", "Already signed in");
+    }
+    next();
+}
+
+// For signing in and up with a password: only the app's own page may send
+// these, as JSON. The session cookie's SameSite stops other sites from
+// sending requests as a signed-in user, but these need no cookie, so
+// without this another site could sign a visitor in to an account of its
+// choosing.
+export function requireAppOrigin(req, res, next) {
+    if (
+        req.get("origin") !== googleConfig().origin ||
+        !req.is("application/json")
+    ) {
+        return sendError(
+            res,
+            403,
+            "INVALID_ORIGIN",
+            "Requests must come from the app, as JSON",
+        );
+    }
+    next();
+}
+
+// For requests that change how the user signs in or delete their account:
+// a user who has a password must send it as currentPassword too, so a
+// stolen session alone isn't enough. Users without one (Google only) pass.
+export async function requireCurrentPassword(req, res, next) {
+    if (!req.user.hasPassword) return next();
+    const correct = await verifyPassword(
+        cleanPassword(req.body?.currentPassword),
+        await findPasswordHash(req.user.id),
+    );
+    if (!correct) {
+        return sendError(res, 403, "WRONG_PASSWORD", "Wrong password");
     }
     next();
 }

@@ -14,6 +14,24 @@ export async function fetchCurrentUser() {
     }
 }
 
+// Both return the signed-in user. Errors: INVALID_USERNAME,
+// INVALID_PASSWORD, USERNAME_TAKEN (register); WRONG_CREDENTIALS (login).
+export async function register({ username, password }) {
+    const { user } = await api("/auth/register", {
+        method: "POST",
+        body: { username, password },
+    });
+    return user;
+}
+
+export async function login({ username, password }) {
+    const { user } = await api("/auth/login", {
+        method: "POST",
+        body: { username, password },
+    });
+    return user;
+}
+
 export function logout() {
     return api("/auth/logout", { method: "POST" });
 }

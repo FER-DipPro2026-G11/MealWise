@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { sendError } from "./apiError.js";
 
 // Rules for usernames. Keep them (and cleanText) in sync with
 // client/src/components/UsernameEditor.jsx, which checks them before sending.
@@ -29,5 +30,15 @@ export function isValidUsername(username) {
         username.length >= USERNAME_MIN_LENGTH &&
         username.length <= USERNAME_MAX_LENGTH &&
         USERNAME_PATTERN.test(username)
+    );
+}
+
+export function sendInvalidUsername(res) {
+    return sendError(
+        res,
+        400,
+        "INVALID_USERNAME",
+        `Username must be ${USERNAME_MIN_LENGTH}-${USERNAME_MAX_LENGTH} characters: English or Croatian letters, numbers and underscores`,
+        { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH },
     );
 }

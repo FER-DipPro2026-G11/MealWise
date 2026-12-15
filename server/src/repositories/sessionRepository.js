@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { query } from "../db/pool.js";
+import { USER_COLUMNS } from "./userRepository.js";
 
 export const SESSION_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -20,10 +21,10 @@ export async function createSession(userId) {
 
 export async function findUserBySessionToken(token) {
     const { rows } = await query(
-        `SELECT u.id, u.username, u.email, u.avatar IS NOT NULL AS "hasAvatar"
-         FROM sessions s
-         JOIN users u ON u.id = s.user_id
-         WHERE s.token_hash = $1 AND s.expires_at > now()`,
+        `SELECT ${USER_COLUMNS} FROM users WHERE id = (
+             SELECT user_id FROM sessions
+             WHERE token_hash = $1 AND expires_at > now()
+         )`,
         [hashToken(token)],
     );
     return rows[0] ?? null;
@@ -33,6 +34,15 @@ export async function deleteSession(token) {
     await query("DELETE FROM sessions WHERE token_hash = $1", [
         hashToken(token),
     ]);
+}
+
+// Signs the user out everywhere except with this token (the session that
+// asks, e.g. after changing the password).
+export async function deleteOtherSessions(userId, token) {
+    await query(
+        "DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2",
+        [userId, hashToken(token)],
+    );
 }
 
 export async function deleteExpiredSessions() {

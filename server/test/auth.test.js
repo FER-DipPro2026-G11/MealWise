@@ -46,7 +46,8 @@ test("a new Google account gets a user with a random username and is signed in",
     const result = await postGoogle();
     assert.equal(result.status, 200);
     assert.match(result.body.user.username, /^user\d{9}$/);
-    assert.equal(result.body.user.email, "new@example.com");
+    assert.equal(result.body.user.googleEmail, "new@example.com");
+    assert.equal(result.body.user.hasPassword, false);
     assert.equal(result.body.user.avatarUrl, null);
 
     const users = await query("SELECT google_sub, username FROM users");
@@ -71,11 +72,23 @@ test("a taken random username is replaced by another one", async () => {
     assert.equal(result.body.user.username, "user000000002");
 });
 
+test("a Google account linked to a password user signs in as that user", async () => {
+    const existing = await createUser({
+        sub: "linked-sub",
+        password: "secret123",
+    });
+    fakeGoogle("linked-sub", "linked@example.com");
+    const result = await postGoogle();
+    assert.equal(result.status, 200);
+    assert.equal(result.body.user.id, existing.id);
+    assert.equal(result.body.user.hasPassword, true);
+});
+
 test("a returning Google account signs in as its user and gets its email updated", async () => {
     const existing = await createUser({
         sub: "known-sub",
         username: "Ivo",
-        email: "old@example.com",
+        googleEmail: "old@example.com",
     });
     fakeGoogle("known-sub", "changed@example.com");
     const result = await postGoogle();
@@ -83,14 +96,15 @@ test("a returning Google account signs in as its user and gets its email updated
     assert.deepEqual(result.body.user, {
         id: existing.id,
         username: "Ivo",
-        email: "changed@example.com",
         avatarUrl: null,
+        hasPassword: false,
+        googleEmail: "changed@example.com",
     });
     assert.ok(setCookie(result, "session"));
-    const [row] = await query("SELECT email FROM users WHERE id = $1", [
+    const [row] = await query("SELECT google_email FROM users WHERE id = $1", [
         existing.id,
     ]);
-    assert.equal(row.email, "changed@example.com");
+    assert.equal(row.google_email, "changed@example.com");
 });
 
 test("two simultaneous first sign-ins of one Google account create one user", async () => {
@@ -117,7 +131,7 @@ test("signing in while already signed in is refused", async () => {
     fakeGoogle("other-sub", "other@example.com");
     const result = await postGoogle({ cookie });
     assert.equal(result.status, 409);
-    assert.equal(result.body.code, "GOOGLE_ALREADY_SIGNED_IN");
+    assert.equal(result.body.code, "ALREADY_SIGNED_IN");
     const [{ count }] = await query("SELECT count(*)::int FROM users");
     assert.equal(count, 1);
 });

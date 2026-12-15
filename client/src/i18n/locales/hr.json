@@ -39,14 +39,38 @@
     "home": {
         "signIn": "Prijavite se",
         "welcomeTitle": "Malo planiranja. Više izbora.",
-        "welcomeDescription": "MealWise povezuje vaš budžet, prehrambene preferencije i namirnice kako bi vam pomogao planirati obroke i kupnju."
+        "welcomeDescription": "MealWise povezuje vaš budžet, prehrambene preferencije i namirnice kako bi vam pomogao planirati obroke i kupnju.",
+        "register": "Izradite račun"
     },
     "login": {
         "title": "Prijava",
-        "description": "Prijavite se ili izradite MealWise račun putem Googlea."
+        "description": "Prijavite se korisničkim imenom i lozinkom ili putem Googlea.",
+        "submit": "Prijavi se",
+        "submitting": "Prijava...",
+        "noAccount": "Još nemate račun?",
+        "registerLink": "Izradite ga",
+        "googleTitle": "Ili nastavite putem Googlea",
+        "googleNote": "Google račun koji se ovdje koristi prvi put dobiva novi MealWise račun. Za prijavu Googleom u račun koji već imate, prijavite se lozinkom i najprije povežite Google na svojem profilu."
+    },
+    "register": {
+        "title": "Izrada računa",
+        "description": "Odaberite korisničko ime i lozinku. Email nije potreban.",
+        "recoveryNote": "Ne tražimo vaš email, pa zaboravljenu lozinku nije moguće vratiti. Za još jedan način prijave povežite Google račun na svojem profilu.",
+        "submit": "Izradi račun",
+        "submitting": "Izrada računa...",
+        "hasAccount": "Već imate račun?",
+        "loginLink": "Prijavite se",
+        "googleTitle": "Ili se registrirajte putem Googlea"
+    },
+    "credentials": {
+        "username": "Korisničko ime",
+        "password": "Lozinka",
+        "passwordHint": "{{min}}-{{max}} znakova",
+        "repeatPassword": "Ponovite lozinku",
+        "currentPassword": "Trenutna lozinka",
+        "newPassword": "Nova lozinka"
     },
     "google": {
-        "title": "Nastavite putem Googlea",
         "preparing": "Priprema Google prijave...",
         "verifying": "Provjera Google računa...",
         "restart": "Ponovno pokreni Google prijavu"
@@ -58,6 +82,37 @@
         "changeUsername": "Promijeni korisničko ime",
         "logout": "Odjava"
     },
+    "signInMethods": {
+        "title": "Načini prijave",
+        "description": "Prijavite se korisničkim imenom i lozinkom, Googleom ili bilo kojim od njih. Jedan način možete ukloniti dok imate drugi.",
+        "google": "Google",
+        "googleLinked": "Povezano s {{email}}. Možete se prijaviti ovim Google računom.",
+        "googleNotLinked": "Google račun nije povezan.",
+        "linkGoogle": "Povežite Google račun",
+        "linkGoogleNote": "Tada se možete prijaviti i Googleom. Google račun koji već ima vlastiti MealWise račun nije moguće povezati.",
+        "unlinkGoogle": "Odspoji Google",
+        "unlinkGoogleNote": "Nakon toga prijavljujete se samo korisničkim imenom i lozinkom. Google možete kasnije ponovno povezati.",
+        "confirmUnlinkGoogle": "Odspoji",
+        "unlinkGoogleNeedsPassword": "Za odspajanje Googlea najprije postavite lozinku, kako biste se i dalje mogli prijaviti.",
+        "password": "Lozinka",
+        "passwordSet": "Možete se prijaviti korisničkim imenom ({{username}}) i lozinkom.",
+        "noPassword": "Lozinka nije postavljena.",
+        "setPassword": "Postavi lozinku",
+        "changePassword": "Promijeni lozinku",
+        "passwordSetDone": "Lozinka je postavljena. Sada se možete prijaviti i korisničkim imenom i lozinkom.",
+        "passwordChanged": "Lozinka je promijenjena. Odjavljeni ste na drugim uređajima.",
+        "removePassword": "Ukloni lozinku",
+        "removePasswordNote": "Nakon toga prijavljujete se samo Googleom. Lozinku možete kasnije ponovno postaviti.",
+        "confirmRemovePassword": "Ukloni",
+        "removePasswordNeedsGoogle": "Za uklanjanje lozinke najprije povežite Google račun, kako biste se i dalje mogli prijaviti."
+    },
+    "deleteAccount": {
+        "title": "Brisanje računa",
+        "description": "Trajno briše vaš račun i sve u njemu. Ovo nije moguće poništiti.",
+        "start": "Izbriši račun",
+        "typeUsername": "Za potvrdu upišite svoje korisničko ime: {{username}}",
+        "confirm": "Trajno izbriši moj račun"
+    },
     "avatar": {
         "alt": "Profilna slika",
         "upload": "Dodaj sliku",
@@ -68,7 +123,9 @@
     "nav": {
         "label": "Glavna navigacija",
         "prices": "Cijene",
-        "map": "Karta trgovina"
+        "map": "Karta trgovina",
+        "signIn": "Prijava",
+        "profile": "Vaš profil ({{username}})"
     },
     "prices": {
         "title": "Cijene",
@@ -139,10 +196,21 @@
         "UNKNOWN": "Došlo je do neočekivane greške.",
         "GOOGLE_RESTART": "Ovaj je pokušaj prijave istekao ili ga nije moguće potvrditi. Ponovno pokrenite Google prijavu.",
         "GOOGLE_INVALID_TOKEN": "Google prijavu nije moguće provjeriti. Ponovno pokrenite prijavu i pokušajte opet.",
-        "GOOGLE_ALREADY_SIGNED_IN": "Već ste prijavljeni. Odjavite se prije promjene računa.",
         "GOOGLE_CONFIG_FAILED": "Google prijava trenutačno nije dostupna. Pokušajte ponovno.",
         "GOOGLE_SCRIPT_FAILED": "Gumb za Google prijavu nije moguće učitati. Provjerite vezu ili postavke preglednika.",
-        "TOO_MANY_REQUESTS": "Previše zahtjeva. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} })."
+        "TOO_MANY_REQUESTS": "Previše zahtjeva. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} }).",
+        "INVALID_PASSWORD": "Lozinka mora imati {{min}}-{{max}} znakova.",
+        "PASSWORD_MISMATCH": "Lozinke se ne podudaraju.",
+        "WRONG_CREDENTIALS": "Pogrešno korisničko ime ili lozinka.",
+        "WRONG_PASSWORD": "Trenutna lozinka nije točna.",
+        "ALREADY_SIGNED_IN": "Već ste prijavljeni. Odjavite se prije promjene računa.",
+        "INVALID_ORIGIN": "Zahtjev je odbijen. Ponovno učitajte stranicu i pokušajte opet.",
+        "GOOGLE_ACCOUNT_IN_USE": "Ovaj Google račun već ima vlastiti MealWise račun, pa ga nije moguće povezati s ovim. Odaberite drugi Google račun ili najprije izbrišite taj račun.",
+        "GOOGLE_ALREADY_LINKED": "Google račun je već povezan.",
+        "LAST_SIGN_IN_METHOD": "Ovo je vaš jedini način prijave, pa ga nije moguće ukloniti.",
+        "TOO_MANY_REGISTRATIONS": "Izrađeno je previše računa. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} }).",
+        "TOO_MANY_PASSWORD_ATTEMPTS": "Previše pogrešnih lozinki. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} }).",
+        "USERNAME_CONFIRMATION_MISMATCH": "To nije vaše korisničko ime. Upišite ga točno za potvrdu."
     },
     "planner": {
         "open": "Planiraj obroke",
