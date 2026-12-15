@@ -28,8 +28,9 @@ test("a request with a valid session cookie is signed in as its user", async () 
     assert.deepEqual(result.body.user, {
         id: user.id,
         username: "Ana",
-        email: user.email,
         avatarUrl: null,
+        hasPassword: false,
+        googleEmail: user.googleEmail,
     });
 });
 

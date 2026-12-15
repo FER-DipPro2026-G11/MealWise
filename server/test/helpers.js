@@ -40,8 +40,8 @@ process.env.DATABASE_URL = `postgresql://postgres@${dbServer.getServerConn()}/po
 const { default: pool } = await import("../src/db/pool.js");
 const { resetDatabase } = await import("../src/db/setup.js");
 const { createApp } = await import("../src/app.js");
-const { createGoogleUser } =
-    await import("../src/repositories/userRepository.js");
+const { USER_COLUMNS } = await import("../src/repositories/userRepository.js");
+const { hashPassword } = await import("../src/utils/password.js");
 const sessionRepository =
     await import("../src/repositories/sessionRepository.js");
 
@@ -134,16 +134,28 @@ export function setCookie(response, name) {
 
 let userCount = 0;
 
-// Adds a user straight to the database. Any field left out gets a unique
-// value. Returns the user ({ id, username, email, hasAvatar }).
-export async function createUser(fields = {}) {
+// Adds a user straight to the database. Fields: username, sub and
+// googleEmail (of the linked Google account; sub: null for none) and
+// password (none if left out). Any of the first three left out gets a
+// unique value. Returns the user as req.user has it ({ id, username,
+// googleEmail, hasPassword, hasAvatar }).
+export async function createUser({ password, ...fields } = {}) {
     userCount += 1;
-    return createGoogleUser({
-        sub: `sub-${userCount}`,
+    const { username, sub, googleEmail } = {
         username: `test_user_${userCount}`,
-        email: `user${userCount}@example.com`,
+        sub: `sub-${userCount}`,
+        googleEmail:
+            fields.sub === null ? null : `user${userCount}@example.com`,
         ...fields,
-    });
+    };
+    const passwordHash =
+        password === undefined ? null : await hashPassword(password);
+    const [user] = await query(
+        `INSERT INTO users (username, google_sub, google_email, password_hash)
+         VALUES ($1, $2, $3, $4) RETURNING ${USER_COLUMNS}`,
+        [username, sub, googleEmail, passwordHash],
+    );
+    return user;
 }
 
 // A new user (see createUser) with a session: { user, cookie }, where
@@ -177,9 +189,10 @@ export function fakeGoogle(sub, email) {
 // button and the nonce from GET /auth/google/config, in the body and in
 // its cookie. Each part can be replaced; origin or nonceCookie null leaves
 // out that header or cookie. app: one from startApp instead of the
-// default.
+// default. path: /api/auth/google/link to link Google instead.
 export function postGoogle({
     app = defaultApp,
+    path = "/api/auth/google",
     origin = ORIGIN,
     nonceCookie = NONCE,
     cookie,
@@ -189,9 +202,23 @@ export function postGoogle({
     const cookies = [];
     if (nonceCookie !== null) cookies.push(`google_auth_nonce=${nonceCookie}`);
     if (cookie) cookies.push(cookie);
-    return app.request("POST", "/api/auth/google", {
+    return app.request("POST", path, {
         json: { credential: "token", nonce: NONCE, ...json },
         headers: { ...(origin !== null && { Origin: origin }), ...headers },
         cookie: cookies.join("; "),
+    });
+}
+
+// A request as the app's page sends it: JSON, from the app's origin
+// (origin null leaves out the header). For signing in and up with a
+// password, which only accept that.
+export function requestFromApp(
+    method,
+    path,
+    { app = defaultApp, origin = ORIGIN, headers = {}, ...init } = {},
+) {
+    return app.request(method, path, {
+        ...init,
+        headers: { ...(origin !== null && { Origin: origin }), ...headers },
     });
 }

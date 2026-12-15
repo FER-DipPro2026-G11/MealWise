@@ -10,8 +10,8 @@ export default function AuthProvider({ children }) {
     const queryClient = useQueryClient();
 
     // Asks the server who is logged in (the cookie is sent automatically).
-    // Only changes through logout below and GoogleSignIn, so it never goes
-    // stale.
+    // Only changes through what this app does (signing in and out, editing
+    // the profile), which updates it, so it never goes stale.
     const {
         data: user,
         isPending,
@@ -24,16 +24,16 @@ export default function AuthProvider({ children }) {
         staleTime: Infinity,
     });
 
-    const setUser = (newUser) =>
-        queryClient.setQueryData(CURRENT_USER_KEY, newUser);
+    // After logging out or deleting the account: drop everything cached for
+    // the previous user.
+    function forgetUser() {
+        queryClient.clear();
+        queryClient.setQueryData(CURRENT_USER_KEY, null);
+    }
 
     const logout = useMutation({
         mutationFn: logoutRequest,
-        onSuccess: () => {
-            // Drop everything cached for the previous user.
-            queryClient.clear();
-            setUser(null);
-        },
+        onSuccess: forgetUser,
     });
 
     const value = {
@@ -42,6 +42,7 @@ export default function AuthProvider({ children }) {
         connectionError: error,
         retryConnection: refetch,
         logout,
+        forgetUser,
     };
 
     return <AuthContext value={value}>{children}</AuthContext>;

@@ -3,12 +3,21 @@
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
+-- A user signs in with their username and password, with Google, or with
+-- either: at least one of them is always set.
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
-    google_sub TEXT NOT NULL UNIQUE, -- Google's id for the account; how users sign in
     username TEXT NOT NULL, -- as typed; unique ignoring case (index below)
-    email TEXT NOT NULL, -- from Google, updated on every sign-in; not unique
-    avatar BYTEA -- 512x512 WebP with transparency, NULL if none
+    -- argon2id in PHC format ($argon2id$v=19$m=..,t=..,p=..$salt$hash),
+    -- with a random salt per password; NULL if the user has no password
+    password_hash TEXT,
+    google_sub TEXT UNIQUE, -- Google's id for the linked account; NULL if none
+    -- Email of the linked Google account, updated on every Google sign-in;
+    -- only shown, never used to sign in, not unique
+    google_email TEXT,
+    avatar BYTEA, -- 512x512 WebP with transparency, NULL if none
+    CHECK (password_hash IS NOT NULL OR google_sub IS NOT NULL),
+    CHECK ((google_sub IS NULL) = (google_email IS NULL))
 );
 CREATE UNIQUE INDEX users_username_lower_idx ON users (lower(username));
 

@@ -36,3 +36,37 @@ export async function updateUsername(username) {
     });
     return user;
 }
+
+// The ways to sign in. Each returns the updated user. currentPassword is
+// needed (and checked: WRONG_PASSWORD) only if the user has a password.
+// LAST_SIGN_IN_METHOD: the user has no other way to sign in.
+
+export async function unlinkGoogle({ currentPassword }) {
+    const { user } = await api("/auth/google/link", {
+        method: "DELETE",
+        body: { currentPassword },
+    });
+    return user;
+}
+
+// Sets a password, or changes it (and signs out other devices).
+export async function setPassword({ currentPassword, newPassword }) {
+    const { user } = await api("/auth/password", {
+        method: "PUT",
+        body: { currentPassword, newPassword },
+    });
+    return user;
+}
+
+export async function removePassword({ currentPassword }) {
+    const { user } = await api("/auth/password", {
+        method: "DELETE",
+        body: { currentPassword },
+    });
+    return user;
+}
+
+// Deletes the signed-in user for good, and signs them out.
+export function deleteAccount({ currentPassword }) {
+    return api("/users/me", { method: "DELETE", body: { currentPassword } });
+}

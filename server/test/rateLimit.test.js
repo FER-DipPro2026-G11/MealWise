@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { postGoogle, request, startApp, useTestApp } from "./helpers.js";
+import {
+    postGoogle,
+    request,
+    requestFromApp,
+    startApp,
+    useTestApp,
+} from "./helpers.js";
 
 // middleware/rateLimit.js. In its own file (so its own process), because
 // the limit's counter lives for the whole process: each test below uses
@@ -69,4 +75,26 @@ test("IPv6 clients are limited per /56 block, as one user usually has a whole bl
         // The next block is someone else.
         assert.equal((await attemptFrom("2001:db8:0:200::1")).status, 403);
     });
+});
+
+test("one client can create 10 accounts an hour; failed attempts don't count", async () => {
+    const app = await startApp({ trustProxyHops: 1 });
+    try {
+        const register = (username, password = "12345678") =>
+            requestFromApp("POST", "/api/auth/register", {
+                app,
+                headers: { "X-Forwarded-For": "203.0.113.50" },
+                json: { username, password },
+            });
+        assert.equal((await register("too_short", "short")).status, 400);
+        for (let i = 0; i < 10; i += 1) {
+            assert.equal((await register(`new_user_${i}`)).status, 201);
+        }
+        const blocked = await register("one_more");
+        assert.equal(blocked.status, 429);
+        assert.equal(blocked.body.code, "TOO_MANY_REGISTRATIONS");
+        assert.deepEqual(blocked.body.params, { minutes: 60 });
+    } finally {
+        await app.close();
+    }
 });

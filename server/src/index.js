@@ -8,7 +8,7 @@ import { startPriceUpdateTask } from "./prices/scheduler.js";
 const port = readPort(process.env.PORT);
 const trustProxyHops = readTrustProxyHops(process.env.TRUST_PROXY_HOPS);
 const priceSettings = readPriceSettings(process.env); // null if disabled
-// Throws if Google sign-in, the only way to sign in, isn't configured.
+// Throws if Google sign-in (always offered) isn't configured.
 const { origin } = googleConfig();
 
 console.time("Database startup");

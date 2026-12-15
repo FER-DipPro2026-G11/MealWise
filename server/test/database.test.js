@@ -96,7 +96,8 @@ test("restoring a dump brings back exactly what was dumped", async () => {
     // binary data (with a zero byte and a quote), NULL and timestamps.
     const first = await createUser({
         username: "Šime_Đurić",
-        email: "o'brien@example.com",
+        googleEmail: "o'brien@example.com",
+        password: "secret123",
     });
     await query("UPDATE users SET avatar = $2 WHERE id = $1", [
         first.id,

@@ -10,7 +10,8 @@ import AuthProvider from "../auth/AuthProvider";
 // Renders ui inside what main.jsx provides around the app: React Query, the
 // signed-in user and the router, at the given route.
 //
-// options.user: the signed-in user ({ id, username, email, avatarUrl }) or
+// options.user: the signed-in user ({ id, username, avatarUrl, hasPassword,
+// googleEmail }) or
 // null for signed out. Left out, the app asks the (fake) server, as on a
 // real page load.
 //
@@ -46,8 +47,9 @@ export function testUser(fields) {
     return {
         id: 1,
         username: "user123456789",
-        email: "ana@example.com",
         avatarUrl: null,
+        hasPassword: false,
+        googleEmail: "ana@example.com",
         ...fields,
     };
 }
