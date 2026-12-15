@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { deleteAccount } from "../api/users";
 import { useAuth } from "../auth/useAuth";
+import { useLeaveSignedOut } from "../auth/useLeaveSignedOut";
 import ActionForm, { CurrentPasswordField } from "./ActionForm";
 
 const CONFIRMATION_MISMATCH = { code: "USERNAME_CONFIRMATION_MISMATCH" };
@@ -12,18 +12,15 @@ const CONFIRMATION_MISMATCH = { code: "USERNAME_CONFIRMATION_MISMATCH" };
 // (and their password, if they have one) to confirm.
 export default function DeleteAccount() {
     const { t } = useTranslation();
-    const { user, forgetUser } = useAuth();
-    const navigate = useNavigate();
+    const { user } = useAuth();
+    const leaveSignedOut = useLeaveSignedOut();
     const [open, setOpen] = useState(false);
     const [confirmation, setConfirmation] = useState("");
     // Shown when the typed username isn't theirs.
     const [mismatch, setMismatch] = useState(false);
     const remove = useMutation({
         mutationFn: deleteAccount,
-        onSuccess() {
-            navigate("/", { replace: true });
-            forgetUser();
-        },
+        onSuccess: leaveSignedOut,
     });
 
     function handleSubmit(event) {

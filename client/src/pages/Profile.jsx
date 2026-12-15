@@ -1,8 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { logout as logoutRequest } from "../api/auth";
-import { useAuth } from "../auth/useAuth";
+import { useLeaveSignedOut } from "../auth/useLeaveSignedOut";
 import AvatarEditor from "../components/AvatarEditor";
 import DeleteAccount from "../components/DeleteAccount";
 import ErrorMessage from "../components/ErrorMessage";
@@ -13,15 +12,10 @@ import UsernameEditor from "../components/UsernameEditor";
 // out and deleting the account. Only for signed-in users (see App.jsx).
 export default function Profile() {
     const { t } = useTranslation();
-    const { forgetUser } = useAuth();
-    const navigate = useNavigate();
+    const leaveSignedOut = useLeaveSignedOut();
     const logout = useMutation({
         mutationFn: logoutRequest,
-        onSuccess() {
-            // Home first: this page is only for signed-in users.
-            navigate("/", { replace: true });
-            forgetUser();
-        },
+        onSuccess: leaveSignedOut,
     });
 
     return (
