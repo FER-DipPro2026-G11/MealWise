@@ -1,4 +1,5 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { hashKey, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from "./AuthContext";
 import { CURRENT_USER_KEY, fetchCurrentUser } from "../api/auth";
 
@@ -21,12 +22,20 @@ export default function AuthProvider({ children }) {
     });
 
     // After logging out or deleting the account: drop everything cached for
-    // the previous user. Leave pages that need a signed-in user first, in
-    // the same callback, or RequireAuth sends the user to sign in again.
-    function forgetUser() {
-        queryClient.clear();
+    // the previous user. Pages that need a signed-in user call it through
+    // useLeaveSignedOut, which leaves the page first.
+    //
+    // The current-user query is kept and set to null, not removed with the
+    // rest: the useQuery above stays attached to the query it started with
+    // and never hears of a replacement (queryClient.clear() would leave the
+    // header showing the old user until something re-rendered this provider).
+    const forgetUser = useCallback(() => {
         queryClient.setQueryData(CURRENT_USER_KEY, null);
-    }
+        queryClient.removeQueries({
+            predicate: (query) => query.queryHash !== hashKey(CURRENT_USER_KEY),
+        });
+        queryClient.getMutationCache().clear();
+    }, [queryClient]);
 
     const value = {
         user: user ?? null,

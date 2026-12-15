@@ -78,3 +78,29 @@ test("a skip link leads keyboard users straight to the content", () => {
     expect(skip).toHaveAttribute("href", "#main-content");
     expect(document.getElementById("main-content").tagName).toBe("MAIN");
 });
+
+test("after logging out, the header shows signing in instead of the user", async () => {
+    handle(
+        "post",
+        "/api/auth/logout",
+        () => new HttpResponse(null, { status: 204 }),
+    );
+    const { actions } = renderApp(<App />, {
+        route: "/profile",
+        user: testUser({ username: "ana" }),
+    });
+    await actions.click(screen.getByRole("button", { name: "Log out" }));
+
+    expect(
+        await screen.findByRole("heading", {
+            level: 1,
+            name: "Good food. A budget that works.",
+        }),
+    ).toBeInTheDocument();
+    expect(
+        await screen.findAllByRole("link", { name: "Sign in" }),
+    ).toHaveLength(2);
+    expect(
+        screen.queryByRole("link", { name: "Your profile (ana)" }),
+    ).not.toBeInTheDocument();
+});
