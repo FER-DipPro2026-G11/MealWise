@@ -1,10 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from "./AuthContext";
-import {
-    CURRENT_USER_KEY,
-    fetchCurrentUser,
-    logout as logoutRequest,
-} from "../api/auth";
+import { CURRENT_USER_KEY, fetchCurrentUser } from "../api/auth";
 
 export default function AuthProvider({ children }) {
     const queryClient = useQueryClient();
@@ -25,23 +21,18 @@ export default function AuthProvider({ children }) {
     });
 
     // After logging out or deleting the account: drop everything cached for
-    // the previous user.
+    // the previous user. Leave pages that need a signed-in user first, in
+    // the same callback, or RequireAuth sends the user to sign in again.
     function forgetUser() {
         queryClient.clear();
         queryClient.setQueryData(CURRENT_USER_KEY, null);
     }
-
-    const logout = useMutation({
-        mutationFn: logoutRequest,
-        onSuccess: forgetUser,
-    });
 
     const value = {
         user: user ?? null,
         isLoading: isPending && isFetching,
         connectionError: error,
         retryConnection: refetch,
-        logout,
         forgetUser,
     };
 
