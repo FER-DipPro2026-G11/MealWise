@@ -68,10 +68,10 @@ test("every geocoded address is a point: blue with imported stores, grey without
         ...container.querySelectorAll("path.leaflet-interactive"),
     ].map((path) => path.getAttribute("stroke"));
     expect(colors).toEqual(["#1d4ed8", "#9ca3af"]);
-    // OpenStreetMap is credited.
-    expect(
-        container.querySelector(".leaflet-control-attribution"),
-    ).toHaveTextContent("OpenStreetMap contributors");
+    // OpenStreetMap is credited, without Leaflet's own credit before it.
+    const credit = container.querySelector(".leaflet-control-attribution");
+    expect(credit).toHaveTextContent(/^© OpenStreetMap contributors$/);
+    expect(credit).not.toHaveTextContent("Leaflet");
 });
 
 test("if the addresses can't be loaded, it says so", async () => {

@@ -55,6 +55,10 @@ export default function PriceMap() {
     // The map, made once.
     useEffect(() => {
         const leaflet = L.map(element.current).setView(ZAGREB, 10);
+        // Without Leaflet's own credit ("Leaflet" and a flag) before the
+        // map's. OpenStreetMap's credit stays: its licence and tile policy
+        // require it.
+        leaflet.attributionControl.setPrefix(false);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution:
