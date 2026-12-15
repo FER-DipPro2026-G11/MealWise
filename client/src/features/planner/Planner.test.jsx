@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import en from "../../i18n/locales/en.json";
 import { renderApp, testUser } from "../../test/render";
@@ -25,6 +25,14 @@ async function start() {
     return { ...result, form };
 }
 
+// Moving between steps can take an animation: wait until it's done.
+const waitForStep = (title) =>
+    waitFor(() =>
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+            title,
+        ),
+    );
+
 test("navigation validates required fields and edits return to review", async () => {
     const { actions, form } = await start();
 
@@ -32,7 +40,11 @@ test("navigation validates required fields and edits return to review", async ()
         screen.getByRole("button", { name: "Review your criteria" }),
     );
 
-    expect(screen.getByRole("alert")).toHaveTextContent(en.planner.errorBudget);
+    const summary = screen.getByRole("alert");
+    expect(summary).toHaveTextContent(en.planner.errorBudget);
+    // The page moves focus to the errors a frame later. Typing before that
+    // would lose the keys typed after it.
+    await waitFor(() => expect(summary).toHaveFocus());
 
     await actions.type(
         form().getByRole("textbox", { name: "Shopping budget (€)" }),
@@ -45,11 +57,10 @@ test("navigation validates required fields and edits return to review", async ()
         screen.getByRole("button", { name: "Review your criteria" }),
     );
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-        "Review your criteria",
-    );
+    await waitForStep("Review your criteria");
 
     await actions.click(form().getAllByRole("button", { name: "Edit" })[0]);
+    await waitForStep("Preferred shop");
 
     await actions.click(
         form().getByRole("radio", { name: "Spar", exact: true }),
@@ -59,6 +70,7 @@ test("navigation validates required fields and edits return to review", async ()
         form().getByRole("button", { name: "Save and return to review" }),
     );
 
+    await waitForStep("Review your criteria");
     expect(form().getByText("Spar")).toBeInTheDocument();
 
     await actions.click(
