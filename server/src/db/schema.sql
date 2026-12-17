@@ -119,3 +119,44 @@ CREATE TABLE product_chain_prices (
     store_count INTEGER NOT NULL, -- stores of the chain that sell it
     PRIMARY KEY (product_id, chain)
 );
+
+
+-- recipies
+
+-- 1. Main recipes table
+CREATE TABLE recipes (
+    id INTEGER PRIMARY KEY,          
+    name VARCHAR(255) NOT NULL,
+    prep_minutes SMALLINT,           -- preparation time in minutes
+    calories REAL,                   
+    fat_pdv REAL,                    -- daily value percentage for fat
+    sugar_pdv REAL,                  -- daily value percentage for sugar
+    sodium_pdv REAL,                 -- daily value percentage for sodium
+    protein_pdv REAL,                -- daily value percentage for protein
+    sat_fat_pdv REAL,                -- daily value percentage for saturated fat
+    carbs_pdv REAL                   -- daily value percentage for carbohydrates
+);
+
+-- 2. Preparation steps (one row per step)
+CREATE TABLE recipe_steps (
+    recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+    step_number SMALLINT NOT NULL,
+    instruction TEXT NOT NULL,
+    PRIMARY KEY (recipe_id, step_number)
+);
+
+-- 3. Normalized list of ingredients (each ingredient is stored only once)
+CREATE TABLE ingredients (
+    id SERIAL PRIMARY KEY,           
+    name VARCHAR(120) NOT NULL UNIQUE
+);
+
+-- 4. Recipe <-> ingredient relationship (the core of fridge-based search)
+CREATE TABLE recipe_ingredients (
+    recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+    ingredient_id INTEGER NOT NULL REFERENCES ingredients(id) ON DELETE CASCADE,
+    PRIMARY KEY (recipe_id, ingredient_id)
+);
+
+-- Index for faster searches: "Which recipes use this ingredient?"
+CREATE INDEX idx_recipe_ingredients_ing ON recipe_ingredients(ingredient_id);
