@@ -128,6 +128,7 @@ CREATE TABLE recipes (
     id INTEGER PRIMARY KEY,          
     name VARCHAR(255) NOT NULL,
     prep_minutes SMALLINT,           -- preparation time in minutes
+    tags TEXT[] NOT NULL DEFAULT '{}',
     calories REAL,                   
     fat_pdv REAL,                    -- daily value percentage for fat
     sugar_pdv REAL,                  -- daily value percentage for sugar
@@ -160,3 +161,6 @@ CREATE TABLE recipe_ingredients (
 
 -- Index for faster searches: "Which recipes use this ingredient?"
 CREATE INDEX idx_recipe_ingredients_ing ON recipe_ingredients(ingredient_id);
+
+-- Index fro faster search on tags
+CREATE INDEX idx_recipes_tags ON recipes USING GIN (tags);

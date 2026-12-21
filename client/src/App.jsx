@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 import Prices from "./pages/Prices";
 import Profile from "./pages/Profile";
 import Register from "./pages/Register";
+import Recipes from "./pages/Recipes";
 
 // Loaded when first opened: the map library is as big as the rest of the app.
 const PriceMap = lazy(() => import("./pages/PriceMap"));
@@ -40,6 +41,7 @@ export default function App() {
                 >
                     <Link to="/prices">{t("nav.prices")}</Link>
                     <Link to="/prices/map">{t("nav.map")}</Link>
+                    <Link to="/recipes">{t("nav.recipes")}</Link>
                 </nav>
                 <div className="header-controls flex flex-wrap items-center gap-4">
                     <LanguageSwitcher />
@@ -87,6 +89,10 @@ export default function App() {
                     <Route path="/register" element={<Register />} />
                     <Route path="/prices" element={<Prices />} />
                     <Route
+                        path="/recipes"
+                        element={<Recipes endpoint="/api/recipes" />}
+                    />{" "}
+                    <Route
                         path="/prices/map"
                         element={
                             <Suspense
@@ -98,12 +104,10 @@ export default function App() {
                             </Suspense>
                         }
                     />
-
                     <Route element={<RequireAuth />}>
                         <Route path="/plan" element={<Planner />} />
                         <Route path="/profile" element={<Profile />} />
                     </Route>
-
                     <Route path="*" element={<NotFound />} />
                     {/* Kad cete dodavati nove rute ovu ostavite zadnju -Dorotea */}
                 </Routes>
