@@ -42,10 +42,14 @@ test("an empty database is set up from schema.sql when the server starts", async
     const log = mock.method(console, "log", () => {});
     await initDatabase();
     assert.deepEqual(await tables(), [
+        "ingredients",
         "price_chain_imports",
         "prices",
         "product_chain_prices",
         "products",
+        "recipe_ingredients",
+        "recipe_steps",
+        "recipes",
         "schema_info",
         "sessions",
         "store_locations",
@@ -110,6 +114,10 @@ test("restoring a dump brings back exactly what was dumped", async () => {
 
     const { sql, rowCounts, warnings } = await dump();
     assert.deepEqual(rowCounts, [
+        ["ingredients", 0],
+        ["recipe_ingredients", 0],
+        ["recipe_steps", 0],
+        ["recipes", 0],
         ["schema_info", 1],
         ["sessions", 2],
         ["store_locations", 0],
