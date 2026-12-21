@@ -101,12 +101,29 @@ Nakon preuzimanja promjena pokrenite `npm install`.
 Za objavljenu aplikaciju dodajte njezin HTTPS origin u Google klijent i postavite
 isti origin u `APP_ORIGIN` na Renderu. `GOOGLE_CLIENT_ID` postavite na serveru.
 
+AI
+
+`server/src/ai/llm.js` razgovara s jezičnim modelom preko OpenAI-kompatibilnog
+API-ja (npr. LM Studio). Zahtjeve šalje samo server, pa API ključ nikad ne dolazi
+do preglednika. U korijenski `.env` dodajte:
+
+```dotenv
+LLM_BASE_URL=https://my-llm.example.com/v1
+LLM_API_KEY=vas-kljuc
+LLM_MODEL=qwen/qwen4-35b-a3b
+```
+
+`npm run llm:hello` šalje modelu "Reci hello world" i ispisuje odgovor, pa se
+tako provjeravaju server, ključ i model. `npm run llm:hello -- models` samo
+ispisuje modele koje server nudi (moguće vrijednosti za `LLM_MODEL`). `chat({ messages, schema })` uz JSON
+shemu traži od modela odgovor u JSON-u po toj shemi i vraća ga parsiranog.
+
 Testovi
 
 `npm test` pokreće sve testove (server i klijent). Serverski testovi su u
 `server/test/*.test.js` (Node test runner), a klijentski uz kod koji testiraju,
 npr. `client/src/components/UsernameEditor.test.jsx` (Vitest). Serverski testovi
-koriste pravi Postgres u memoriji (PGlite) i lažni Google, pa ne trebaju
+koriste pravi Postgres u memoriji (PGlite), lažni Google i lažni jezični model, pa ne trebaju
 `.env`, mrežu ni razvojnu bazu. Klijentski se izvršavaju u Nodeu sa simuliranom
 stranicom (jsdom) i lažnim serverom (MSW), bez preglednika. Zajednička priprema
 je u `server/test/helpers.js` i `client/src/test/`.

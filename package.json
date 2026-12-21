@@ -16,6 +16,7 @@
         "db:reset": "npm run db:reset -w server",
         "db:dump": "npm run db:dump -w server",
         "db:restore": "npm run db:restore -w server --",
+        "llm:hello": "npm run llm:hello -w server --",
         "lint": "npm run lint --workspaces",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
