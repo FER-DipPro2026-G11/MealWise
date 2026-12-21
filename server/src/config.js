@@ -126,3 +126,27 @@ export function readPriceSettings(env) {
         geocoderEmail: readGeocoderEmail(env.GEOCODER_EMAIL),
     };
 }
+
+// The language model behind the AI features: an OpenAI-compatible API (LM
+// Studio's /v1). null if LLM_BASE_URL isn't set, which turns them off; else
+// { baseUrl (without a trailing slash), apiKey, model }, all required.
+export function readLlmSettings(env) {
+    const baseUrl = env.LLM_BASE_URL?.trim();
+    if (!baseUrl) return null;
+    const apiKey = env.LLM_API_KEY?.trim();
+    const model = env.LLM_MODEL?.trim();
+    if (!apiKey || !model) {
+        throw new Error(
+            "LLM_API_KEY and LLM_MODEL must be set when LLM_BASE_URL is",
+        );
+    }
+    if (
+        !URL.canParse(baseUrl) ||
+        !["https:", "http:"].includes(new URL(baseUrl).protocol)
+    ) {
+        throw new Error(
+            `LLM_BASE_URL must be an http(s) URL, got "${baseUrl}"`,
+        );
+    }
+    return { baseUrl: baseUrl.replace(/\/+$/, ""), apiKey, model };
+}
