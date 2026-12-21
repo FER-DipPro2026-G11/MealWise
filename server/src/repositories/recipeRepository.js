@@ -1,54 +1,126 @@
 import { query } from "../db/pool.js";
 
-export async function getRecipes() {
-    const { rows } = await query(`
-        SELECT r.id, r.name, r.prep_minutes, r.tags,
-               r.calories, r.fat_pdv, r.protein_pdv, r.carbs_pdv,
+export async function getRecipes({
+    search = "",
+    ingredient = "",
+    tag = "",
+} = {}) {
+    const conditions = [];
+    const params = [];
+
+    if (search.trim()) {
+        params.push(`%${search.trim()}%`);
+        conditions.push(`r.name ILIKE $${params.length}`);
+    }
+
+    if (tag.trim()) {
+        params.push(tag.trim());
+        conditions.push(`$${params.length} = ANY(r.tags)`);
+    }
+
+    if (ingredient.trim()) {
+        params.push(`%${ingredient.trim().toLowerCase()}%`);
+        conditions.push(`
+            EXISTS (
+                SELECT 1
+                FROM recipe_ingredients ri_f
+                JOIN ingredients i_f ON i_f.id = ri_f.ingredient_id
+                WHERE ri_f.recipe_id = r.id
+                  AND (i_f.name ILIKE $${params.length} OR ri_f.raw_ingredient ILIKE $${params.length})
+            )
+        `);
+    }
+
+    const whereSql = conditions.length
+        ? `WHERE ${conditions.join(" AND ")}`
+        : "";
+
+    const { rows } = await query(
+        `
+        SELECT r.id,
+               r.name,
+               r.tags,
+               r.source,
+               r.link,
                COALESCE(
-                   array_agg(i.name ORDER BY i.name)
-                   FILTER (WHERE i.name IS NOT NULL),
+                   array_agg(DISTINCT i.name) FILTER (WHERE i.name IS NOT NULL),
                    '{}'
-               ) AS ingredients
+               ) AS ingredients,
+               COALESCE(
+                   json_agg(
+                       DISTINCT jsonb_build_object(
+                           'name', i.name,
+                           'raw_ingredient', ri.raw_ingredient
+                       )
+                   ) FILTER (WHERE i.id IS NOT NULL),
+                   '[]'::json
+               ) AS ingredient_details
         FROM recipes r
         LEFT JOIN recipe_ingredients ri ON ri.recipe_id = r.id
         LEFT JOIN ingredients i ON i.id = ri.ingredient_id
+        ${whereSql}
         GROUP BY r.id
-        ORDER BY r.id
-    `);
+        ORDER BY r.id ASC
+        `,
+        params,
+    );
 
     return rows;
 }
 
 export async function getRecipeById(id) {
+    const recipeId = Number(id);
+    if (!Number.isInteger(recipeId) || recipeId <= 0) return null;
+
     const { rows } = await query(
-        `SELECT r.id, r.name, r.prep_minutes, r.tags,
-                r.calories, r.fat_pdv, r.sugar_pdv,
-                r.sodium_pdv, r.protein_pdv,
-                r.sat_fat_pdv, r.carbs_pdv,
-                COALESCE(
-                    (SELECT array_agg(i.name ORDER BY i.name)
-                     FROM recipe_ingredients ri
-                     JOIN ingredients i ON i.id = ri.ingredient_id
-                     WHERE ri.recipe_id = r.id),
-                    '{}'
-                ) AS ingredients
-         FROM recipes r
-         WHERE r.id = $1`,
-        [id],
+        `
+        SELECT r.id,
+               r.name,
+               r.tags,
+               r.source,
+               r.link,
+               COALESCE(
+                   (SELECT array_agg(DISTINCT i.name ORDER BY i.name)
+                    FROM recipe_ingredients ri
+                    JOIN ingredients i ON i.id = ri.ingredient_id
+                    WHERE ri.recipe_id = r.id),
+                   '{}'
+               ) AS ingredients,
+               COALESCE(
+                   (SELECT json_agg(
+                        json_build_object(
+                            'name', i.name,
+                            'raw_ingredient', ri.raw_ingredient
+                        )
+                        ORDER BY i.name
+                    )
+                    FROM recipe_ingredients ri
+                    JOIN ingredients i ON i.id = ri.ingredient_id
+                    WHERE ri.recipe_id = r.id),
+                   '[]'::json
+               ) AS ingredient_details
+        FROM recipes r
+        WHERE r.id = $1
+        `,
+        [recipeId],
     );
 
     if (!rows[0]) return null;
 
-    const { rows: steps } = await query(
-        `SELECT instruction
-         FROM recipe_steps
-         WHERE recipe_id = $1
-         ORDER BY step_number`,
-        [id],
+    const steps = await getRecipeSteps(recipeId);
+    return { ...rows[0], steps };
+}
+
+export async function getRecipeSteps(recipeId) {
+    const { rows } = await query(
+        `
+        SELECT step_number, instruction
+        FROM recipe_steps
+        WHERE recipe_id = $1
+        ORDER BY step_number ASC
+        `,
+        [recipeId],
     );
 
-    return {
-        ...rows[0],
-        steps: steps.map((step) => step.instruction),
-    };
+    return rows.map((row) => row.instruction);
 }

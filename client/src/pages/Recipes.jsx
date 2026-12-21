@@ -1,29 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchRecipes } from "../api/recipes";
+import { fetchRecipes, fetchRecipeSteps } from "../api/recipes";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 13;
 
-const NOISE_TAGS = new Set([
-    "time-to-make",
-    "course",
-    "preparation",
-    "dietary",
-    "main-ingredient",
-    "cuisine",
-    "occasion",
-    "equipment",
-    "taste-mood",
-    "number-of-servings",
-]);
-
-const COLUMNS = [
-    { key: "name", label: "Recipe", align: "left" },
-    { key: "prep_minutes", label: "Min", align: "right" },
-    { key: "calories", label: "Kcal", align: "right" },
-    { key: "fat_pdv", label: "Fat", align: "left", pdv: true },
-    { key: "protein_pdv", label: "Protein", align: "left", pdv: true },
-    { key: "carbs_pdv", label: "Carbs", align: "left", pdv: true },
-];
+const COLUMNS = [{ key: "name", label: "Recipe", align: "left" }];
 
 function escapeRegExp(text) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -50,24 +30,142 @@ function Highlight({ text, query }) {
     );
 }
 
-function PdvCell({ value }) {
-    if (value == null) return <span className="text-stone-400">–</span>;
+function RecipeStepsModal({ recipe, onClose }) {
+    const [steps, setSteps] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
-    const width = Math.min(100, Math.max(0, value));
+    useEffect(() => {
+        if (!recipe) return;
+
+        const controller = new AbortController();
+
+        async function loadSteps() {
+            try {
+                setLoading(true);
+                setError("");
+                setSteps([]);
+
+                const data = await fetchRecipeSteps(recipe.id, {
+                    signal: controller.signal,
+                });
+
+                setSteps(Array.isArray(data) ? data : []);
+            } catch (err) {
+                if (err.name === "AbortError") return;
+                setError(err.message || "Could not load steps.");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        loadSteps();
+
+        return () => controller.abort();
+    }, [recipe]);
+
+    useEffect(() => {
+        if (!recipe) return;
+        const handleKeyDown = (e) => {
+            if (e.key === "Escape") onClose();
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [recipe, onClose]);
+
+    if (!recipe) return null;
+
+    const ingredientDetails = Array.isArray(recipe.ingredient_details)
+        ? recipe.ingredient_details
+        : [];
+    const fallbackIngredients = Array.isArray(recipe.ingredients)
+        ? recipe.ingredients
+        : [];
 
     return (
-        <div className="w-24">
-            <div className="text-xs tabular-nums text-stone-700">
-                {Math.round(value)}%
-            </div>
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="recipe-modal-title"
+            onClick={onClose}
+        >
             <div
-                className="h-1 mt-1 rounded-full bg-stone-200"
-                aria-hidden="true"
+                className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-lg border border-stone-200 bg-white p-6 shadow-xl"
+                onClick={(e) => e.stopPropagation()}
             >
-                <div
-                    className="h-1 rounded-full bg-emerald-700"
-                    style={{ width: `${width}%` }}
-                />
+                <div className="flex items-start justify-between gap-4 border-b border-stone-200 pb-3">
+                    <div>
+                        <h2
+                            id="recipe-modal-title"
+                            className="font-serif text-2xl text-stone-900"
+                        >
+                            {recipe.name}
+                        </h2>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close steps modal"
+                        className="rounded border border-stone-300 px-2.5 py-1 text-sm text-stone-700 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                    >
+                        Close
+                    </button>
+                </div>
+
+                {(ingredientDetails.length > 0 ||
+                    fallbackIngredients.length > 0) && (
+                    <div className="mt-4">
+                        <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                            Ingredients
+                        </h3>
+
+                        {ingredientDetails.length > 0 ? (
+                            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-800">
+                                {ingredientDetails.map((item, i) => (
+                                    <li key={`${recipe.id}-ing-${i}`}>
+                                        {item.raw_ingredient || item.name}
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="mt-1.5 text-sm text-stone-700">
+                                {fallbackIngredients.join(", ")}
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                <div className="mt-5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                        Steps
+                    </h3>
+
+                    {loading && (
+                        <p className="mt-2 text-sm text-stone-500">
+                            Loading steps...
+                        </p>
+                    )}
+
+                    {!loading && error && (
+                        <p className="mt-2 text-sm text-red-700">{error}</p>
+                    )}
+
+                    {!loading && !error && steps.length > 0 && (
+                        <ol className="mt-2 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-stone-800">
+                            {steps.map((step, i) => (
+                                <li key={`${recipe.id}-step-${i}`}>{step}</li>
+                            ))}
+                        </ol>
+                    )}
+
+                    {!loading && !error && steps.length === 0 && (
+                        <p className="mt-2 text-sm text-stone-500">
+                            No steps available for this recipe yet.
+                        </p>
+                    )}
+                </div>
             </div>
         </div>
     );
@@ -77,10 +175,9 @@ export default function Recipes() {
     const [rows, setRows] = useState([]);
     const [status, setStatus] = useState("loading");
     const [error, setError] = useState("");
+    const [selectedRecipe, setSelectedRecipe] = useState(null);
 
     const [query, setQuery] = useState("");
-    const [tag, setTag] = useState("");
-    const [sortKey, setSortKey] = useState("name");
     const [sortDir, setSortDir] = useState("asc");
     const [page, setPage] = useState(1);
 
@@ -117,55 +214,36 @@ export default function Recipes() {
         return () => controller.abort();
     }, []);
 
-    const topTags = useMemo(() => {
-        const counts = new Map();
-
-        rows.forEach((recipe) =>
-            (recipe.tags || []).forEach((t) => {
-                if (!NOISE_TAGS.has(t)) {
-                    counts.set(t, (counts.get(t) || 0) + 1);
-                }
-            }),
-        );
-
-        return [...counts.entries()]
-            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-            .slice(0, 12);
-    }, [rows]);
-
     const q = query.trim().toLowerCase();
 
     const sorted = useMemo(() => {
         const filtered = rows.filter((recipe) => {
-            if (tag && !(recipe.tags || []).includes(tag)) return false;
-
             if (!q) return true;
+
+            const detailsMatch = (recipe.ingredient_details || []).some(
+                (item) =>
+                    `${item?.raw_ingredient || ""} ${item?.name || ""}`
+                        .toLowerCase()
+                        .includes(q),
+            );
 
             return (
                 (recipe.name || "").toLowerCase().includes(q) ||
                 (recipe.ingredients || []).some((ingredient) =>
                     ingredient.toLowerCase().includes(q),
-                )
+                ) ||
+                detailsMatch
             );
         });
 
         const dir = sortDir === "asc" ? 1 : -1;
 
         return [...filtered].sort((a, b) => {
-            const av = a[sortKey];
-            const bv = b[sortKey];
-
-            if (av == null && bv == null) return 0;
-            if (av == null) return 1;
-            if (bv == null) return -1;
-
-            if (typeof av === "string") {
-                return av.localeCompare(bv) * dir;
-            }
-
-            return (av - bv) * dir;
+            const av = a.name || "";
+            const bv = b.name || "";
+            return av.localeCompare(bv) * dir;
         });
-    }, [rows, q, tag, sortKey, sortDir]);
+    }, [rows, q, sortDir]);
 
     const pages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
     const current = Math.min(page, pages);
@@ -175,20 +253,13 @@ export default function Recipes() {
         current * PAGE_SIZE,
     );
 
-    function changeSort(key) {
-        if (key === sortKey) {
-            setSortDir(sortDir === "asc" ? "desc" : "asc");
-        } else {
-            setSortKey(key);
-            setSortDir(key === "name" ? "asc" : "desc");
-        }
-
+    function changeSort() {
+        setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
         setPage(1);
     }
 
     function resetFilters() {
         setQuery("");
-        setTag("");
         setPage(1);
     }
 
@@ -252,41 +323,6 @@ export default function Recipes() {
                             className="w-full md:w-96 px-3 py-2 rounded border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
                         />
                     </label>
-
-                    {topTags.length > 0 && (
-                        <div
-                            className="flex flex-wrap gap-2"
-                            role="group"
-                            aria-label="Filter by tag"
-                        >
-                            {topTags.map(([name, count]) => {
-                                const active = name === tag;
-
-                                return (
-                                    <button
-                                        key={name}
-                                        type="button"
-                                        aria-pressed={active}
-                                        onClick={() => {
-                                            setTag(active ? "" : name);
-                                            setPage(1);
-                                        }}
-                                        className={
-                                            "px-3 py-1 rounded-full text-sm border focus:outline-none focus:ring-2 focus:ring-emerald-600 " +
-                                            (active
-                                                ? "bg-emerald-800 border-emerald-800 text-white"
-                                                : "bg-white border-stone-300 text-stone-700 hover:bg-stone-100")
-                                        }
-                                    >
-                                        {name}{" "}
-                                        <span className="opacity-60 tabular-nums">
-                                            {count}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    )}
                 </div>
 
                 {status === "error" && (
@@ -299,55 +335,33 @@ export default function Recipes() {
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b border-stone-300 bg-stone-100">
-                                {COLUMNS.map((col) => {
-                                    const active = col.key === sortKey;
-
-                                    return (
-                                        <th
-                                            key={col.key}
-                                            scope="col"
-                                            aria-sort={
-                                                active
-                                                    ? sortDir === "asc"
-                                                        ? "ascending"
-                                                        : "descending"
-                                                    : "none"
-                                            }
-                                            className={
-                                                "px-3 py-2 font-medium " +
-                                                (col.align === "right"
-                                                    ? "text-right"
-                                                    : "text-left")
-                                            }
+                                {COLUMNS.map((col) => (
+                                    <th
+                                        key={col.key}
+                                        scope="col"
+                                        aria-sort={
+                                            sortDir === "asc"
+                                                ? "ascending"
+                                                : "descending"
+                                        }
+                                        className="px-3 py-2 font-medium text-left"
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={changeSort}
+                                            className="inline-flex items-center gap-1 hover:text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 rounded"
                                         >
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    changeSort(col.key)
-                                                }
-                                                title={
-                                                    col.pdv
-                                                        ? "Percent daily value per serving"
-                                                        : undefined
-                                                }
-                                                className="inline-flex items-center gap-1 hover:text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 rounded"
-                                            >
-                                                {col.label}
+                                            {col.label}
 
-                                                <span
-                                                    className="text-xs text-stone-500"
-                                                    aria-hidden="true"
-                                                >
-                                                    {active
-                                                        ? sortDir === "asc"
-                                                            ? "↑"
-                                                            : "↓"
-                                                        : ""}
-                                                </span>
-                                            </button>
-                                        </th>
-                                    );
-                                })}
+                                            <span
+                                                className="text-xs text-stone-500"
+                                                aria-hidden="true"
+                                            >
+                                                {sortDir === "asc" ? "↑" : "↓"}
+                                            </span>
+                                        </button>
+                                    </th>
+                                ))}
 
                                 <th
                                     scope="col"
@@ -377,7 +391,7 @@ export default function Recipes() {
                                         className="px-3 py-8 text-center text-stone-600"
                                     >
                                         No recipes match this search. Try
-                                        another ingredient or clear the tag.{" "}
+                                        another ingredient.{" "}
                                         <button
                                             type="button"
                                             onClick={resetFilters}
@@ -397,14 +411,13 @@ export default function Recipes() {
                                     const extra =
                                         ingredients.length - shown.length;
 
-                                    const tags = (recipe.tags || [])
-                                        .filter((t) => !NOISE_TAGS.has(t))
-                                        .slice(0, 4);
-
                                     return (
                                         <tr
                                             key={recipe.id}
-                                            className="border-b border-stone-200 last:border-b-0 align-top hover:bg-stone-50"
+                                            onClick={() =>
+                                                setSelectedRecipe(recipe)
+                                            }
+                                            className="border-b border-stone-200 last:border-b-0 align-top cursor-pointer hover:bg-stone-50"
                                         >
                                             <td className="px-3 py-3 min-w-56">
                                                 <div className="font-serif text-base text-stone-900">
@@ -413,42 +426,6 @@ export default function Recipes() {
                                                         query={q}
                                                     />
                                                 </div>
-
-                                                {tags.length > 0 && (
-                                                    <div className="mt-0.5 text-xs text-stone-500">
-                                                        {tags.join(", ")}
-                                                    </div>
-                                                )}
-                                            </td>
-
-                                            <td className="px-3 py-3 text-right tabular-nums">
-                                                {recipe.prep_minutes ?? "–"}
-                                            </td>
-
-                                            <td className="px-3 py-3 text-right tabular-nums">
-                                                {recipe.calories == null
-                                                    ? "–"
-                                                    : Math.round(
-                                                          recipe.calories,
-                                                      )}
-                                            </td>
-
-                                            <td className="px-3 py-3">
-                                                <PdvCell
-                                                    value={recipe.fat_pdv}
-                                                />
-                                            </td>
-
-                                            <td className="px-3 py-3">
-                                                <PdvCell
-                                                    value={recipe.protein_pdv}
-                                                />
-                                            </td>
-
-                                            <td className="px-3 py-3">
-                                                <PdvCell
-                                                    value={recipe.carbs_pdv}
-                                                />
                                             </td>
 
                                             <td className="px-3 py-3 text-xs leading-relaxed text-stone-600 min-w-64">
@@ -485,10 +462,15 @@ export default function Recipes() {
                 </div>
 
                 <p className="mt-4 text-xs text-stone-500">
-                    Fat, protein, and carbs are percent daily value per serving,
-                    not grams. Calories are kcal per serving.
+                    Dataset imported from RecipeNLG. Click any recipe row to
+                    view exact ingredient measurements and preparation steps.
                 </p>
             </div>
+
+            <RecipeStepsModal
+                recipe={selectedRecipe}
+                onClose={() => setSelectedRecipe(null)}
+            />
         </div>
     );
 }

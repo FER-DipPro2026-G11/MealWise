@@ -122,20 +122,13 @@ CREATE TABLE product_chain_prices (
 
 
 -- recipies
-
--- 1. Main recipes table
+-- 1. Main recipes table (adapted for RecipeNLG)
 CREATE TABLE recipes (
-    id INTEGER PRIMARY KEY,          
+    id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
-    prep_minutes SMALLINT,           -- preparation time in minutes
     tags TEXT[] NOT NULL DEFAULT '{}',
-    calories REAL,                   
-    fat_pdv REAL,                    -- daily value percentage for fat
-    sugar_pdv REAL,                  -- daily value percentage for sugar
-    sodium_pdv REAL,                 -- daily value percentage for sodium
-    protein_pdv REAL,                -- daily value percentage for protein
-    sat_fat_pdv REAL,                -- daily value percentage for saturated fat
-    carbs_pdv REAL                   -- daily value percentage for carbohydrates
+    source VARCHAR(100),
+    link TEXT
 );
 
 -- 2. Preparation steps (one row per step)
@@ -146,21 +139,22 @@ CREATE TABLE recipe_steps (
     PRIMARY KEY (recipe_id, step_number)
 );
 
--- 3. Normalized list of ingredients (each ingredient is stored only once)
+-- 3. Normalized list of ingredients (populated from NER)
 CREATE TABLE ingredients (
-    id SERIAL PRIMARY KEY,           
-    name VARCHAR(120) NOT NULL UNIQUE
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE
 );
 
--- 4. Recipe <-> ingredient relationship (the core of fridge-based search)
+-- 4. Recipe <-> ingredient relationship (with raw measurements from ingredients)
 CREATE TABLE recipe_ingredients (
     recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
     ingredient_id INTEGER NOT NULL REFERENCES ingredients(id) ON DELETE CASCADE,
+    raw_ingredient TEXT,
     PRIMARY KEY (recipe_id, ingredient_id)
 );
 
 -- Index for faster searches: "Which recipes use this ingredient?"
 CREATE INDEX idx_recipe_ingredients_ing ON recipe_ingredients(ingredient_id);
 
--- Index fro faster search on tags
+-- Index for faster search on tags
 CREATE INDEX idx_recipes_tags ON recipes USING GIN (tags);
