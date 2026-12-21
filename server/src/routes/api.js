@@ -3,6 +3,7 @@ import { loadUser } from "../middleware/auth.js";
 import auth_router from "./auth.js";
 import prices_router from "./prices.js";
 import users_router from "./users.js";
+import recipes_router from "./recipes.js";
 
 const router = express.Router();
 
@@ -14,6 +15,7 @@ router.get("/health", (req, res) => {
 
 // Public: no session needed, so none is looked up.
 router.use("/prices", prices_router);
+router.use("/recipes", recipes_router);
 
 router.use(loadUser);
 
