@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readPriceSettings } from "../src/config.js";
+import { readLlmSettings, readPriceSettings } from "../src/config.js";
 
 // Price settings from the environment (config.js): checked on server start,
 // so a typo stops the server instead of importing the wrong thing.
@@ -59,5 +59,37 @@ test("invalid price settings stop the server", () => {
             () => readPriceSettings({ ...enabled, ...change }),
             message,
         );
+    }
+});
+
+test("LLM settings: off without LLM_BASE_URL, else all three are needed", () => {
+    assert.equal(readLlmSettings({}), null);
+    assert.equal(readLlmSettings({ LLM_BASE_URL: " ", LLM_MODEL: "m" }), null);
+    assert.deepEqual(
+        readLlmSettings({
+            LLM_BASE_URL: " https://llm.example.com/v1/ ",
+            LLM_API_KEY: "key",
+            LLM_MODEL: "qwen/qwen4-35b-a3b",
+        }),
+        {
+            baseUrl: "https://llm.example.com/v1",
+            apiKey: "key",
+            model: "qwen/qwen4-35b-a3b",
+        },
+    );
+
+    const full = {
+        LLM_BASE_URL: "https://llm.example.com/v1",
+        LLM_API_KEY: "key",
+        LLM_MODEL: "model",
+    };
+    const cases = [
+        [{ LLM_API_KEY: "" }, /LLM_API_KEY and LLM_MODEL must be set/],
+        [{ LLM_MODEL: undefined }, /LLM_API_KEY and LLM_MODEL must be set/],
+        [{ LLM_BASE_URL: "llm.example.com" }, /http\(s\) URL/],
+        [{ LLM_BASE_URL: "ftp://llm.example.com" }, /http\(s\) URL/],
+    ];
+    for (const [change, message] of cases) {
+        assert.throws(() => readLlmSettings({ ...full, ...change }), message);
     }
 });
