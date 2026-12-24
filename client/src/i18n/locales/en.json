@@ -210,7 +210,8 @@
         "LAST_SIGN_IN_METHOD": "This is your only way to sign in, so it can't be removed.",
         "TOO_MANY_REGISTRATIONS": "Too many accounts created. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
         "TOO_MANY_PASSWORD_ATTEMPTS": "Too many wrong passwords. Try again in $t(time.minutes, {\"count\": {{minutes}} }).",
-        "USERNAME_CONFIRMATION_MISMATCH": "That's not your username. Type it exactly to confirm."
+        "USERNAME_CONFIRMATION_MISMATCH": "That's not your username. Type it exactly to confirm.",
+        "INVALID_PLAN_REQUEST": "The meal plan criteria aren't valid. Check your answers and try again."
     },
     "planner": {
         "open": "Plan my meals",
@@ -264,8 +265,6 @@
         "back": "Back",
         "next": "Continue",
         "confirm": "Confirm criteria",
-        "readyTitle": "Your criteria are ready.",
-        "readyDescription": "Meal selection will be available after recipes and prices are connected.",
         "editCriteria": "Edit criteria",
         "receiptTitle": "Your planning receipt",
         "totals": "{{slots}} meal slots · {{servings}} portions in total",
@@ -303,5 +302,24 @@
         "measurementHint": "Choose an ingredient first. Changing the ingredient or unit clears the quantity so you can enter it again.",
         "chooseIngredientFirst": "Choose an ingredient first",
         "invalidUnit": "Unit “{{unit}}” is not suitable — choose another"
+    },
+    "mealPlan": {
+        "title": "Your meal plan",
+        "loading": "Putting your meal plan together...",
+        "limitations": "First version: the plan follows your diet, allergens, excluded and wanted ingredients, and what you have at home. Budget, calories and portions aren't checked yet, and the recipes are in English for now.",
+        "another": "Another plan",
+        "day": "Day {{day}}",
+        "noRecipe": "No recipe fits your criteria.",
+        "repeated": "There aren't enough different recipes for these criteria, so some repeat.",
+        "noBreakfast": "No breakfast recipe fits your criteria.",
+        "noLunch": "No lunch recipe fits your criteria.",
+        "noDinner": "No dinner recipe fits your criteria.",
+        "ingredients": "Ingredients",
+        "steps": "Steps",
+        "source": "Original recipe",
+        "shoppingTitle": "Shopping list",
+        "shoppingNote": "See the recipes for amounts. Salt, pepper and water aren't listed.",
+        "recipeCount": "Recipes: {{count}}",
+        "atHome": "you have it at home"
     }
 }

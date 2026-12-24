@@ -1,6 +1,7 @@
 import express from "express";
 import { loadUser } from "../middleware/auth.js";
 import auth_router from "./auth.js";
+import plans_router from "./plans.js";
 import prices_router from "./prices.js";
 import users_router from "./users.js";
 import recipes_router from "./recipes.js";
@@ -21,6 +22,7 @@ router.use(loadUser);
 
 router.use("/auth", auth_router);
 router.use("/users", users_router);
+router.use("/plans", plans_router);
 
 // temporary debug route to check the IP address of the request
 // ### leave here if needed again later

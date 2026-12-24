@@ -124,3 +124,44 @@ export async function getRecipeSteps(recipeId) {
 
     return rows.map((row) => row.instruction);
 }
+
+// Every recipe with its ingredients, for making meal plans:
+// [{ id, name, link, ingredientNames, ingredientLines }].
+export async function getRecipesForPlanning() {
+    const { rows } = await query(`
+        SELECT r.id,
+               r.name,
+               r.link,
+               COALESCE(
+                   array_agg(i.name) FILTER (WHERE i.name IS NOT NULL),
+                   '{}'
+               ) AS "ingredientNames",
+               COALESCE(
+                   array_agg(ri.raw_ingredient)
+                       FILTER (WHERE ri.raw_ingredient IS NOT NULL),
+                   '{}'
+               ) AS "ingredientLines"
+        FROM recipes r
+        LEFT JOIN recipe_ingredients ri ON ri.recipe_id = r.id
+        LEFT JOIN ingredients i ON i.id = ri.ingredient_id
+        GROUP BY r.id
+        ORDER BY r.id
+    `);
+    return rows;
+}
+
+// The steps of these recipes: Map of recipe id -> [instruction, ...].
+export async function getStepsForRecipes(recipeIds) {
+    const { rows } = await query(
+        `
+        SELECT recipe_id, instruction
+        FROM recipe_steps
+        WHERE recipe_id = ANY($1)
+        ORDER BY recipe_id, step_number
+        `,
+        [recipeIds],
+    );
+    const steps = new Map(recipeIds.map((id) => [id, []]));
+    for (const row of rows) steps.get(row.recipe_id).push(row.instruction);
+    return steps;
+}

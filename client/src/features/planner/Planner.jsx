@@ -12,6 +12,7 @@ import {
 import { ingredientLabel, allowedUnits } from "./catalog";
 import { loadDraft, saveDraft, clearDraft } from "./draft";
 import IngredientPicker from "./IngredientPicker";
+import MealPlan from "./MealPlan";
 import "./planner.css";
 
 const CHAINS = ["Kaufland", "Lidl", "Konzum", "Plodine", "Spar"];
@@ -423,23 +424,14 @@ function PlannerForm({ userId }) {
                         </p>
 
                         <h1 id="planner-title" ref={heading} tabIndex={-1}>
-                            {confirmed ? t("planner.readyTitle") : titles[step]}
+                            {confirmed ? t("mealPlan.title") : titles[step]}
                         </h1>
 
                         {confirmed ? (
-                            <>
-                                <p role="status">
-                                    {t("planner.readyDescription")}
-                                </p>
-                                <p className="muted">{storageNote}</p>
-                                <button
-                                    type="button"
-                                    className="button-primary"
-                                    onClick={() => setConfirmed(null)}
-                                >
-                                    {t("planner.editCriteria")}
-                                </button>
-                            </>
+                            <MealPlan
+                                criteria={confirmed}
+                                onEdit={() => setConfirmed(null)}
+                            />
                         ) : (
                             <form onSubmit={submit} noValidate inert={moving}>
                                 {!!Object.keys(errors).length && (
