@@ -211,7 +211,8 @@
         "LAST_SIGN_IN_METHOD": "Ovo je vaš jedini način prijave, pa ga nije moguće ukloniti.",
         "TOO_MANY_REGISTRATIONS": "Izrađeno je previše računa. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} }).",
         "TOO_MANY_PASSWORD_ATTEMPTS": "Previše pogrešnih lozinki. Pokušajte ponovno za $t(time.minutes, {\"count\": {{minutes}} }).",
-        "USERNAME_CONFIRMATION_MISMATCH": "To nije vaše korisničko ime. Upišite ga točno za potvrdu."
+        "USERNAME_CONFIRMATION_MISMATCH": "To nije vaše korisničko ime. Upišite ga točno za potvrdu.",
+        "INVALID_PLAN_REQUEST": "Kriteriji za jelovnik nisu valjani. Provjerite odgovore i pokušajte ponovno."
     },
     "planner": {
         "open": "Planiraj obroke",
@@ -265,8 +266,6 @@
         "back": "Natrag",
         "next": "Dalje",
         "confirm": "Potvrdi kriterije",
-        "readyTitle": "Kriteriji su spremni.",
-        "readyDescription": "Odabir jelovnika bit će dostupan nakon povezivanja recepata i cijena.",
         "editCriteria": "Uredi kriterije",
         "receiptTitle": "Vaš plan na računu",
         "totals": "Broj obroka: {{slots}} · Ukupno porcija: {{servings}}",
@@ -304,5 +303,24 @@
         "measurementHint": "Najprije odaberite namirnicu. Promjena namirnice ili jedinice briše količinu kako biste je ponovno unijeli.",
         "chooseIngredientFirst": "Najprije odaberite namirnicu",
         "invalidUnit": "Jedinica „{{unit}}” nije prikladna — odaberite drugu"
+    },
+    "mealPlan": {
+        "title": "Vaš jelovnik",
+        "loading": "Slažemo jelovnik...",
+        "limitations": "Prva verzija: jelovnik poštuje način prehrane, alergene, isključene i željene namirnice te ono što imate kod kuće. Budžet, kalorije i broj porcija još se ne provjeravaju, a recepti su zasad na engleskom.",
+        "another": "Drugi prijedlog",
+        "day": "Dan {{day}}",
+        "noRecipe": "Nema recepta koji odgovara kriterijima.",
+        "repeated": "Nema dovoljno različitih recepata za ove kriterije, pa se neki ponavljaju.",
+        "noBreakfast": "Nijedan recept za doručak ne odgovara kriterijima.",
+        "noLunch": "Nijedan recept za ručak ne odgovara kriterijima.",
+        "noDinner": "Nijedan recept za večeru ne odgovara kriterijima.",
+        "ingredients": "Sastojci",
+        "steps": "Priprema",
+        "source": "Izvorni recept",
+        "shoppingTitle": "Popis za kupnju",
+        "shoppingNote": "Količine potražite u receptima. Sol, papar i voda nisu na popisu.",
+        "recipeCount": "Broj recepata: {{count}}",
+        "atHome": "imate kod kuće"
     }
 }

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import en from "../../i18n/locales/en.json";
 import { renderApp, testUser } from "../../test/render";
+import { handle, HttpResponse } from "../../test/server";
 import { saveDraft } from "./draft";
 import { newCriteria } from "./model";
 import Planner from "./Planner";
@@ -73,12 +74,24 @@ test("navigation validates required fields and edits return to review", async ()
     await waitForStep("Review your criteria");
     expect(form().getByText("Spar")).toBeInTheDocument();
 
+    const plans = handle("post", "/api/plans", () =>
+        HttpResponse.json({
+            seed: 1,
+            days: [],
+            recipes: [],
+            shoppingList: [],
+            notices: [],
+        }),
+    );
     await actions.click(
         form().getByRole("button", { name: "Confirm criteria" }),
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent(
-        "after recipes and prices are connected",
+    // The confirmed answers go to the server, which makes the meal plan.
+    await waitFor(() => expect(plans).toHaveLength(1));
+    expect(plans[0].body.preferredChain).toBe("spar");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        "Your meal plan",
     );
 });
 

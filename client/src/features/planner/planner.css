@@ -447,3 +447,94 @@
 .ingredient-results {
     gap: 0.625rem;
 }
+
+/* Meal plan (MealPlan.jsx) */
+.meal-plan-days {
+    display: grid;
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+}
+
+.meal-plan-days > li {
+    padding-bottom: 1rem;
+    border-bottom: 1px dashed var(--line);
+}
+
+.planner-panel .meal-plan-days ul {
+    list-style: none;
+    padding-left: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.meal-plan-meal {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+}
+
+.meal-plan-type {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.meal-plan-recipe summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.meal-plan-recipe[open] {
+    padding: 0.75rem 1rem;
+    background: var(--surface-dim);
+    border-radius: 7px;
+}
+
+.meal-plan-recipe h3 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.95rem;
+}
+
+.planner-panel .meal-plan-recipe ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    gap: 0.15rem;
+}
+
+.meal-plan-recipe ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.35rem;
+}
+
+.meal-plan-recipe a {
+    display: inline-block;
+    margin-top: 0.75rem;
+}
+
+.planner-panel .meal-plan-shopping ul {
+    list-style: none;
+    padding-left: 0;
+    columns: 2 14rem;
+    column-gap: 2rem;
+}
+
+.meal-plan-shopping li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--surface-dim);
+    break-inside: avoid;
+}
+
+@media (max-width: 40rem) {
+    .meal-plan-meal {
+        grid-template-columns: 1fr;
+        gap: 0.15rem;
+    }
+}
